@@ -37,3 +37,10 @@ use the editor.
 - Illustrations are inline SVG in `src/components/brand/illustrations.tsx`, stroked with `--cream`/`--oak` for burgundy backgrounds. Why: original art, animatable.
 - No non-essential cookies: consent defaults set `consentAskEverywhere = true`; sidebar state uses localStorage, not a cookie.
 - All motion must be disabled by the `prefers-reduced-motion` block in `src/styles.css`; use the `animate-*` utilities defined there.
+- Business rules (VAT, FX, volume, landed cost, ageing, bank matching, cert expiry) live in `src/lib/calc.ts`, tested in `src/test/calc.test.ts`. Why: one tested source for money maths.
+- Quote → order conversion and lot allocation run in DB functions `convert_quote_to_order` / `allocate_lot` (security definer, role-checked). Why: sales can reserve stock without write access to lots.
+- "Ready to ship" is enforced by the `shipment_ready_gate` trigger (required items not missing, or admin override with reason logged to `compliance_overrides`). Why: the gate must hold outside the UI.
+- Never claim legal compliance or certification in copy; compliance screens show the evidence-only disclaimer (`Disclaimer` in `src/components/erp/kit.tsx`).
+- Public site (/site), customer portal (/portal/$token) and quote requests use public server fns in `src/lib/public.functions.ts`; the portal is gated only by the quote's `share_token`. Public product reads select explicit columns (anon has no grant on `list_price`). Why: no prices online.
+- Every audited table has the `audit_row` trigger writing to `audit_log`; add it to new business tables. Why: the audit trail screen must stay complete.
+- Lists use `DataTable` (search + CSV export); printable documents wrap content in `.print-area` and use `PrintButton`. Why: CSV for every list, browser Save-as-PDF.

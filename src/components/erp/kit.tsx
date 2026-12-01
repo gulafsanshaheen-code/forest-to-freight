@@ -25,7 +25,7 @@ export type Col<T> = { key: string; label: string; render?: (row: T) => ReactNod
 
 /** List with search, CSV export and optional row click. `csv` per column decides the exported value. */
 export function DataTable<T extends { id: string }>({ rows, cols, filename, onRow, toolbar, empty = "Nothing here yet.", searchable = true }: {
-  rows: T[]; cols: Col<T>[]; filename: string; onRow?: (row: T) => void; toolbar?: ReactNode; empty?: ReactNode; searchable?: boolean;
+  rows: T[]; cols: Col<T>[]; filename: string; onRow?: ((row: T) => void) | undefined; toolbar?: ReactNode; empty?: ReactNode; searchable?: boolean;
 }) {
   const [q, setQ] = useState("");
   const value = (r: T, c: Col<T>) => (c.csv ? c.csv(r) : (r as Record<string, unknown>)[c.key]);

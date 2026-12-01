@@ -36,9 +36,12 @@ function Home() {
             <LogoMark className="h-8 w-8 text-oak" />
             <span className="font-display text-xl font-semibold">{APP.name}</span>
           </Link>
-          <Button asChild className="rounded-full bg-oak text-burgundy-deep hover:bg-oak/90">
-            <Link to="/auth">Sign in</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild variant="ghost" className="rounded-full text-cream hover:bg-cream/10 hover:text-cream"><Link to="/site">Public website</Link></Button>
+            <Button asChild className="rounded-full bg-oak text-burgundy-deep hover:bg-oak/90">
+              <Link to="/auth">Sign in</Link>
+            </Button>
+          </div>
         </nav>
       </header>
 
@@ -99,6 +102,7 @@ function Home() {
           <p>© {new Date().getFullYear()} {APP.name}. Demo with dummy data.</p>
           <div className="flex gap-5">
             <Link to="/privacy" className="hover:text-foreground">Privacy policy</Link>
+            <Link to="/cookies" className="hover:text-foreground">Cookie policy</Link>
             <button type="button" onClick={openCookieSettings} className="hover:text-foreground">Cookie settings</button>
           </div>
         </div>

@@ -12,20 +12,31 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SiteRouteImport } from './routes/site'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as PortalTokenRouteImport } from './routes/portal.$token'
+import { Route as SiteIndexRouteImport } from './routes/site.index'
+import { Route as SiteAboutRouteImport } from './routes/site.about'
+import { Route as SiteContactRouteImport } from './routes/site.contact'
+import { Route as SiteSourcingRouteImport } from './routes/site.sourcing'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedMModuleRouteImport } from './routes/_authenticated/m/$module'
 import { Route as AuthenticatedMAuditRouteImport } from './routes/_authenticated/m/audit'
 import { Route as AuthenticatedMBillsRouteImport } from './routes/_authenticated/m/bills'
+import { Route as AuthenticatedMCompaniesRouteImport } from './routes/_authenticated/m/companies'
 import { Route as AuthenticatedMComplianceRouteImport } from './routes/_authenticated/m/compliance'
 import { Route as AuthenticatedMContactsRouteImport } from './routes/_authenticated/m/contacts'
 import { Route as AuthenticatedMInvoicesRouteImport } from './routes/_authenticated/m/invoices'
 import { Route as AuthenticatedMPaymentsRouteImport } from './routes/_authenticated/m/payments'
 import { Route as AuthenticatedMPipelineRouteImport } from './routes/_authenticated/m/pipeline'
+import { Route as AuthenticatedMProductsRouteImport } from './routes/_authenticated/m/products'
 import { Route as AuthenticatedMProfitRouteImport } from './routes/_authenticated/m/profit'
 import { Route as AuthenticatedMReportsRouteImport } from './routes/_authenticated/m/reports'
 import { Route as AuthenticatedMStockRouteImport } from './routes/_authenticated/m/stock'
+import { Route as SiteProductsIndexRouteImport } from './routes/site.products.index'
+import { Route as SiteProductsIdRouteImport } from './routes/site.products.$id'
 import { Route as AuthenticatedMLeadsIdRouteImport } from './routes/_authenticated/m/leads.$id'
 import { Route as AuthenticatedMOrdersIndexRouteImport } from './routes/_authenticated/m/orders.index'
 import { Route as AuthenticatedMOrdersIdRouteImport } from './routes/_authenticated/m/orders.$id'
@@ -50,15 +61,50 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteRoute = SiteRouteImport.update({
+  id: '/site',
+  path: '/site',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const PortalTokenRoute = PortalTokenRouteImport.update({
+  id: '/portal/$token',
+  path: '/portal/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SiteIndexRoute = SiteIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteAboutRoute = SiteAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteContactRoute = SiteContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteSourcingRoute = SiteSourcingRouteImport.update({
+  id: '/sourcing',
+  path: '/sourcing',
+  getParentRoute: () => SiteRoute,
 } as any)
 const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
   id: '/admin/users',
@@ -78,6 +124,11 @@ const AuthenticatedMAuditRoute = AuthenticatedMAuditRouteImport.update({
 const AuthenticatedMBillsRoute = AuthenticatedMBillsRouteImport.update({
   id: '/m/bills',
   path: '/m/bills',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMCompaniesRoute = AuthenticatedMCompaniesRouteImport.update({
+  id: '/m/companies',
+  path: '/m/companies',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMComplianceRoute =
@@ -106,6 +157,11 @@ const AuthenticatedMPipelineRoute = AuthenticatedMPipelineRouteImport.update({
   path: '/m/pipeline',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMProductsRoute = AuthenticatedMProductsRouteImport.update({
+  id: '/m/products',
+  path: '/m/products',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMProfitRoute = AuthenticatedMProfitRouteImport.update({
   id: '/m/profit',
   path: '/m/profit',
@@ -120,6 +176,16 @@ const AuthenticatedMStockRoute = AuthenticatedMStockRouteImport.update({
   id: '/m/stock',
   path: '/m/stock',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const SiteProductsIndexRoute = SiteProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => SiteRoute,
+} as any)
+const SiteProductsIdRoute = SiteProductsIdRouteImport.update({
+  id: '/products/$id',
+  path: '/products/$id',
+  getParentRoute: () => SiteRoute,
 } as any)
 const AuthenticatedMLeadsIdRoute = AuthenticatedMLeadsIdRouteImport.update({
   id: '/m/leads/$id',
@@ -176,20 +242,31 @@ const AuthenticatedMShipmentsIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/site': typeof SiteRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/portal/$token': typeof PortalTokenRoute
+  '/site/about': typeof SiteAboutRoute
+  '/site/contact': typeof SiteContactRoute
+  '/site/sourcing': typeof SiteSourcingRoute
+  '/site/': typeof SiteIndexRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/m/$module': typeof AuthenticatedMModuleRoute
   '/m/audit': typeof AuthenticatedMAuditRoute
   '/m/bills': typeof AuthenticatedMBillsRoute
+  '/m/companies': typeof AuthenticatedMCompaniesRoute
   '/m/compliance': typeof AuthenticatedMComplianceRoute
   '/m/contacts': typeof AuthenticatedMContactsRoute
   '/m/invoices': typeof AuthenticatedMInvoicesRoute
   '/m/payments': typeof AuthenticatedMPaymentsRoute
   '/m/pipeline': typeof AuthenticatedMPipelineRoute
+  '/m/products': typeof AuthenticatedMProductsRoute
   '/m/profit': typeof AuthenticatedMProfitRoute
   '/m/reports': typeof AuthenticatedMReportsRoute
   '/m/stock': typeof AuthenticatedMStockRoute
+  '/site/products/$id': typeof SiteProductsIdRoute
+  '/site/products/': typeof SiteProductsIndexRoute
   '/m/leads/$id': typeof AuthenticatedMLeadsIdRoute
   '/m/orders/$id': typeof AuthenticatedMOrdersIdRoute
   '/m/purchasing/$id': typeof AuthenticatedMPurchasingIdRoute
@@ -203,20 +280,30 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
+  '/portal/$token': typeof PortalTokenRoute
+  '/site/about': typeof SiteAboutRoute
+  '/site/contact': typeof SiteContactRoute
+  '/site/sourcing': typeof SiteSourcingRoute
+  '/site': typeof SiteIndexRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/m/$module': typeof AuthenticatedMModuleRoute
   '/m/audit': typeof AuthenticatedMAuditRoute
   '/m/bills': typeof AuthenticatedMBillsRoute
+  '/m/companies': typeof AuthenticatedMCompaniesRoute
   '/m/compliance': typeof AuthenticatedMComplianceRoute
   '/m/contacts': typeof AuthenticatedMContactsRoute
   '/m/invoices': typeof AuthenticatedMInvoicesRoute
   '/m/payments': typeof AuthenticatedMPaymentsRoute
   '/m/pipeline': typeof AuthenticatedMPipelineRoute
+  '/m/products': typeof AuthenticatedMProductsRoute
   '/m/profit': typeof AuthenticatedMProfitRoute
   '/m/reports': typeof AuthenticatedMReportsRoute
   '/m/stock': typeof AuthenticatedMStockRoute
+  '/site/products/$id': typeof SiteProductsIdRoute
+  '/site/products': typeof SiteProductsIndexRoute
   '/m/leads/$id': typeof AuthenticatedMLeadsIdRoute
   '/m/orders/$id': typeof AuthenticatedMOrdersIdRoute
   '/m/purchasing/$id': typeof AuthenticatedMPurchasingIdRoute
@@ -232,20 +319,31 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/site': typeof SiteRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/portal/$token': typeof PortalTokenRoute
+  '/site/about': typeof SiteAboutRoute
+  '/site/contact': typeof SiteContactRoute
+  '/site/sourcing': typeof SiteSourcingRoute
+  '/site/': typeof SiteIndexRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/m/$module': typeof AuthenticatedMModuleRoute
   '/_authenticated/m/audit': typeof AuthenticatedMAuditRoute
   '/_authenticated/m/bills': typeof AuthenticatedMBillsRoute
+  '/_authenticated/m/companies': typeof AuthenticatedMCompaniesRoute
   '/_authenticated/m/compliance': typeof AuthenticatedMComplianceRoute
   '/_authenticated/m/contacts': typeof AuthenticatedMContactsRoute
   '/_authenticated/m/invoices': typeof AuthenticatedMInvoicesRoute
   '/_authenticated/m/payments': typeof AuthenticatedMPaymentsRoute
   '/_authenticated/m/pipeline': typeof AuthenticatedMPipelineRoute
+  '/_authenticated/m/products': typeof AuthenticatedMProductsRoute
   '/_authenticated/m/profit': typeof AuthenticatedMProfitRoute
   '/_authenticated/m/reports': typeof AuthenticatedMReportsRoute
   '/_authenticated/m/stock': typeof AuthenticatedMStockRoute
+  '/site/products/$id': typeof SiteProductsIdRoute
+  '/site/products/': typeof SiteProductsIndexRoute
   '/_authenticated/m/leads/$id': typeof AuthenticatedMLeadsIdRoute
   '/_authenticated/m/orders/$id': typeof AuthenticatedMOrdersIdRoute
   '/_authenticated/m/purchasing/$id': typeof AuthenticatedMPurchasingIdRoute
@@ -261,20 +359,31 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/cookies'
     | '/privacy'
+    | '/site'
     | '/dashboard'
+    | '/portal/$token'
+    | '/site/about'
+    | '/site/contact'
+    | '/site/sourcing'
+    | '/site/'
     | '/admin/users'
     | '/m/$module'
     | '/m/audit'
     | '/m/bills'
+    | '/m/companies'
     | '/m/compliance'
     | '/m/contacts'
     | '/m/invoices'
     | '/m/payments'
     | '/m/pipeline'
+    | '/m/products'
     | '/m/profit'
     | '/m/reports'
     | '/m/stock'
+    | '/site/products/$id'
+    | '/site/products/'
     | '/m/leads/$id'
     | '/m/orders/$id'
     | '/m/purchasing/$id'
@@ -288,20 +397,30 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/cookies'
     | '/privacy'
     | '/dashboard'
+    | '/portal/$token'
+    | '/site/about'
+    | '/site/contact'
+    | '/site/sourcing'
+    | '/site'
     | '/admin/users'
     | '/m/$module'
     | '/m/audit'
     | '/m/bills'
+    | '/m/companies'
     | '/m/compliance'
     | '/m/contacts'
     | '/m/invoices'
     | '/m/payments'
     | '/m/pipeline'
+    | '/m/products'
     | '/m/profit'
     | '/m/reports'
     | '/m/stock'
+    | '/site/products/$id'
+    | '/site/products'
     | '/m/leads/$id'
     | '/m/orders/$id'
     | '/m/purchasing/$id'
@@ -316,20 +435,31 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/cookies'
     | '/privacy'
+    | '/site'
     | '/_authenticated/dashboard'
+    | '/portal/$token'
+    | '/site/about'
+    | '/site/contact'
+    | '/site/sourcing'
+    | '/site/'
     | '/_authenticated/admin/users'
     | '/_authenticated/m/$module'
     | '/_authenticated/m/audit'
     | '/_authenticated/m/bills'
+    | '/_authenticated/m/companies'
     | '/_authenticated/m/compliance'
     | '/_authenticated/m/contacts'
     | '/_authenticated/m/invoices'
     | '/_authenticated/m/payments'
     | '/_authenticated/m/pipeline'
+    | '/_authenticated/m/products'
     | '/_authenticated/m/profit'
     | '/_authenticated/m/reports'
     | '/_authenticated/m/stock'
+    | '/site/products/$id'
+    | '/site/products/'
     | '/_authenticated/m/leads/$id'
     | '/_authenticated/m/orders/$id'
     | '/_authenticated/m/purchasing/$id'
@@ -345,7 +475,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CookiesRoute: typeof CookiesRoute
   PrivacyRoute: typeof PrivacyRoute
+  SiteRoute: typeof SiteRouteWithChildren
+  PortalTokenRoute: typeof PortalTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -371,11 +504,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site': {
+      id: '/site'
+      path: '/site'
+      fullPath: '/site'
+      preLoaderRoute: typeof SiteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/dashboard': {
@@ -384,6 +531,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard'
       preLoaderRoute: typeof AuthenticatedDashboardRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/portal/$token': {
+      id: '/portal/$token'
+      path: '/portal/$token'
+      fullPath: '/portal/$token'
+      preLoaderRoute: typeof PortalTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/site/': {
+      id: '/site/'
+      path: '/'
+      fullPath: '/site/'
+      preLoaderRoute: typeof SiteIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/about': {
+      id: '/site/about'
+      path: '/about'
+      fullPath: '/site/about'
+      preLoaderRoute: typeof SiteAboutRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/contact': {
+      id: '/site/contact'
+      path: '/contact'
+      fullPath: '/site/contact'
+      preLoaderRoute: typeof SiteContactRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/sourcing': {
+      id: '/site/sourcing'
+      path: '/sourcing'
+      fullPath: '/site/sourcing'
+      preLoaderRoute: typeof SiteSourcingRouteImport
+      parentRoute: typeof SiteRoute
     }
     '/_authenticated/admin/users': {
       id: '/_authenticated/admin/users'
@@ -411,6 +593,13 @@ declare module '@tanstack/react-router' {
       path: '/m/bills'
       fullPath: '/m/bills'
       preLoaderRoute: typeof AuthenticatedMBillsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/m/companies': {
+      id: '/_authenticated/m/companies'
+      path: '/m/companies'
+      fullPath: '/m/companies'
+      preLoaderRoute: typeof AuthenticatedMCompaniesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/m/compliance': {
@@ -448,6 +637,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMPipelineRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/m/products': {
+      id: '/_authenticated/m/products'
+      path: '/m/products'
+      fullPath: '/m/products'
+      preLoaderRoute: typeof AuthenticatedMProductsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/m/profit': {
       id: '/_authenticated/m/profit'
       path: '/m/profit'
@@ -468,6 +664,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/m/stock'
       preLoaderRoute: typeof AuthenticatedMStockRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/site/products/': {
+      id: '/site/products/'
+      path: '/products'
+      fullPath: '/site/products/'
+      preLoaderRoute: typeof SiteProductsIndexRouteImport
+      parentRoute: typeof SiteRoute
+    }
+    '/site/products/$id': {
+      id: '/site/products/$id'
+      path: '/products/$id'
+      fullPath: '/site/products/$id'
+      preLoaderRoute: typeof SiteProductsIdRouteImport
+      parentRoute: typeof SiteRoute
     }
     '/_authenticated/m/leads/$id': {
       id: '/_authenticated/m/leads/$id'
@@ -541,11 +751,13 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMModuleRoute: typeof AuthenticatedMModuleRoute
   AuthenticatedMAuditRoute: typeof AuthenticatedMAuditRoute
   AuthenticatedMBillsRoute: typeof AuthenticatedMBillsRoute
+  AuthenticatedMCompaniesRoute: typeof AuthenticatedMCompaniesRoute
   AuthenticatedMComplianceRoute: typeof AuthenticatedMComplianceRoute
   AuthenticatedMContactsRoute: typeof AuthenticatedMContactsRoute
   AuthenticatedMInvoicesRoute: typeof AuthenticatedMInvoicesRoute
   AuthenticatedMPaymentsRoute: typeof AuthenticatedMPaymentsRoute
   AuthenticatedMPipelineRoute: typeof AuthenticatedMPipelineRoute
+  AuthenticatedMProductsRoute: typeof AuthenticatedMProductsRoute
   AuthenticatedMProfitRoute: typeof AuthenticatedMProfitRoute
   AuthenticatedMReportsRoute: typeof AuthenticatedMReportsRoute
   AuthenticatedMStockRoute: typeof AuthenticatedMStockRoute
@@ -566,11 +778,13 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMModuleRoute: AuthenticatedMModuleRoute,
   AuthenticatedMAuditRoute: AuthenticatedMAuditRoute,
   AuthenticatedMBillsRoute: AuthenticatedMBillsRoute,
+  AuthenticatedMCompaniesRoute: AuthenticatedMCompaniesRoute,
   AuthenticatedMComplianceRoute: AuthenticatedMComplianceRoute,
   AuthenticatedMContactsRoute: AuthenticatedMContactsRoute,
   AuthenticatedMInvoicesRoute: AuthenticatedMInvoicesRoute,
   AuthenticatedMPaymentsRoute: AuthenticatedMPaymentsRoute,
   AuthenticatedMPipelineRoute: AuthenticatedMPipelineRoute,
+  AuthenticatedMProductsRoute: AuthenticatedMProductsRoute,
   AuthenticatedMProfitRoute: AuthenticatedMProfitRoute,
   AuthenticatedMReportsRoute: AuthenticatedMReportsRoute,
   AuthenticatedMStockRoute: AuthenticatedMStockRoute,
@@ -588,11 +802,34 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface SiteRouteChildren {
+  SiteAboutRoute: typeof SiteAboutRoute
+  SiteContactRoute: typeof SiteContactRoute
+  SiteSourcingRoute: typeof SiteSourcingRoute
+  SiteIndexRoute: typeof SiteIndexRoute
+  SiteProductsIdRoute: typeof SiteProductsIdRoute
+  SiteProductsIndexRoute: typeof SiteProductsIndexRoute
+}
+
+const SiteRouteChildren: SiteRouteChildren = {
+  SiteAboutRoute: SiteAboutRoute,
+  SiteContactRoute: SiteContactRoute,
+  SiteSourcingRoute: SiteSourcingRoute,
+  SiteIndexRoute: SiteIndexRoute,
+  SiteProductsIdRoute: SiteProductsIdRoute,
+  SiteProductsIndexRoute: SiteProductsIndexRoute,
+}
+
+const SiteRouteWithChildren = SiteRoute._addFileChildren(SiteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CookiesRoute: CookiesRoute,
   PrivacyRoute: PrivacyRoute,
+  SiteRoute: SiteRouteWithChildren,
+  PortalTokenRoute: PortalTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

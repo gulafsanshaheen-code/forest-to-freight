@@ -42,7 +42,9 @@ function flatten(row: Record<string, unknown>, prefix = ""): Record<string, unkn
 const reportQuery = (key: Key) => queryOptions({
   queryKey: ["report", key],
   queryFn: async () => {
-    const { data, error } = await supabase.from(key).select(REPORTS[key].sel).limit(2000);
+    // Dynamic table name: the typed client can't model this union, so use a narrow untyped view of it.
+    const db = supabase as unknown as { from: (t: string) => { select: (s: string) => { limit: (n: number) => PromiseLike<{ data: unknown[] | null; error: Error | null }> } } };
+    const { data, error } = await db.from(key).select(REPORTS[key].sel).limit(2000);
     if (error) throw error;
     return (data as unknown as Record<string, unknown>[]).map((r, i) => ({ id: String(i), ...flatten(r) }));
   },
