@@ -1,10 +1,28 @@
 import { useEffect, useState } from "react";
-import { DrawnWordmark } from "./wordmark";
 import { TimberPile } from "./illustrations";
 import { prefersReducedMotion } from "@/hooks/use-count-up";
 
 const KEY = "tt_intro_seen";
-type Phase = "check" | "logo" | "loading" | "exit" | "done";
+const LOAD_MS = 1800;
+const EXIT_STAGGER_MS = 90;
+const HOLD_MS = 250;
+const EXIT_MS = 1070;
+
+// Resting outline of the wave panels (viewBox 0 0 3000 1000).
+const WAVE =
+  "M3000,1000c0,0-2998.81,0-3000,0c-1.2,0,501-36,501-503C501,41.27-0.79,0,0,0c0.53,0,3000,0,3000,0V1000z";
+
+// Bottom to top, matching the stacking of the reference loader.
+const LAYERS = [
+  { fill: "#FFFFFF" },
+  { fill: "#FFA125" },
+  { fill: "#3B1A14" },
+] as const;
+
+const TEXT = "#EDE8E6";
+const ACCENT = "#FFA125";
+
+type Phase = "check" | "loading" | "exit" | "done";
 
 export function IntroLoader() {
   const [phase, setPhase] = useState<Phase>("check");
@@ -13,86 +31,88 @@ export function IntroLoader() {
   useEffect(() => {
     let seen = false;
     try { seen = sessionStorage.getItem(KEY) === "1"; } catch { /* ignore */ }
-    if (seen) return setPhase("done");
-    if (prefersReducedMotion()) {
+    if (seen || prefersReducedMotion()) {
       try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
-      return setPhase("done");
+      setPhase("done");
+      return;
     }
-    setPhase("logo");
-    const t = setTimeout(() => setPhase("loading"), 2300);
-    return () => clearTimeout(t);
+    setPhase("loading");
   }, []);
 
+  // Count 0 to 100 on an ease-in-out curve. Stay short of 100 until the page has loaded.
   useEffect(() => {
     if (phase !== "loading") return;
     let raf = 0;
+    let hold: ReturnType<typeof setTimeout> | undefined;
     const start = performance.now();
     const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 1800);
-      setPct(Math.round(100 * (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)));
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else setTimeout(() => setPhase("exit"), 250);
+      const t = Math.min(1, (now - start) / LOAD_MS);
+      const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const cap = document.readyState === "complete" ? 100 : 92;
+      const value = Math.min(cap, Math.round(100 * eased));
+      setPct(value);
+      if (value >= 100) {
+        hold = setTimeout(() => setPhase("exit"), HOLD_MS);
+      } else {
+        raf = requestAnimationFrame(tick);
+      }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      if (hold) clearTimeout(hold);
+    };
   }, [phase]);
 
   useEffect(() => {
     if (phase !== "exit") return;
     try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
-    const t = setTimeout(() => setPhase("done"), 900);
+    const t = setTimeout(() => setPhase("done"), EXIT_MS + EXIT_STAGGER_MS * LAYERS.length);
     return () => clearTimeout(t);
   }, [phase]);
 
-  useEffect(() => {
-    if (phase === "done" || phase === "check") return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPhase("exit");
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
-
   if (phase === "done") return null;
-  if (phase === "check") return <div className="fixed inset-0 z-[100] bg-background" aria-hidden />;
+  if (phase === "check") return <div className="fixed inset-0 z-[100] bg-[#3B1A14]" aria-hidden />;
 
   const exiting = phase === "exit";
   return (
-    <div className="fixed inset-0 z-[100] overflow-hidden" role="status" aria-live="polite" aria-label="Loading">
-      <div className="absolute inset-0 bg-burgundy-deep" style={{ transition: "opacity .35s ease .35s", opacity: exiting ? 0 : 1 }} />
-      {/* Two rounded panels sweep away on exit */}
-      <div
-        className="absolute inset-y-0 -left-[10%] w-[125%] rounded-r-[50vh] bg-oak"
-        style={exiting ? { animation: "sweep-out .85s cubic-bezier(.7,0,.2,1) .08s forwards" } : undefined}
-      />
-      <div
-        className="absolute inset-y-0 -left-[10%] w-[122%] rounded-r-[50vh] bg-burgundy"
-        style={{ transition: "opacity .4s", ...(exiting ? { animation: "sweep-out .8s cubic-bezier(.7,0,.2,1) forwards" } : {}) }}
-      >
-        <div className="flex h-full flex-col items-center justify-center gap-8 px-6 pl-[8%]">
-          {phase === "logo" ? (
-            <DrawnWordmark className="w-[min(80vw,560px)]" />
-          ) : (
-            <div className="flex flex-col items-center gap-6 animate-page-in">
-              <TimberPile className="w-52" />
-              <div className="font-display text-7xl tabular-nums text-cream md:text-8xl">
-                {pct}
-                <span className="text-oak">%</span>
-              </div>
-              <div className="h-1 w-64 overflow-hidden rounded-full bg-cream/20">
-                <div className="h-full rounded-full bg-oak" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-          )}
+    <div
+      className="fixed inset-0 z-[100] overflow-hidden"
+      style={{ color: TEXT }}
+      role="status"
+      aria-live="polite"
+      aria-label="Loading"
+    >
+      {LAYERS.map((layer, i) => (
+        <div
+          key={layer.fill}
+          className={`absolute left-0 top-0 h-dvh w-[300dvh] ${exiting ? "animate-loader-exit" : ""}`}
+          style={{
+            transform: exiting ? undefined : "translateX(-50.1dvh)",
+            ["--loader-delay" as string]: `${i * EXIT_STAGGER_MS}ms`,
+          }}
+        >
+          <svg viewBox="0 0 3000 1000" preserveAspectRatio="none" className="h-full w-full" aria-hidden>
+            <path d={WAVE} fill={layer.fill} />
+          </svg>
+        </div>
+      ))}
+
+      <div className="absolute inset-0 flex items-center justify-center px-6">
+        <TimberPile className="w-52" />
+      </div>
+
+      <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-6">
+        <div className="h-px w-full max-w-md overflow-hidden rounded-full bg-[#EDE8E6]/20 md:w-64">
+          <div className="h-full origin-left bg-[#FFA125]" style={{ transform: `scaleX(${pct / 100})` }} />
+        </div>
+        <div
+          className="font-display leading-none tabular-nums"
+          style={{ color: ACCENT, fontSize: "clamp(3rem, 5vw, 6rem)" }}
+        >
+          {pct}%
         </div>
       </div>
-      {!exiting ? (
-        <button
-          type="button"
-          onClick={() => setPhase("exit")}
-          className="absolute bottom-6 right-6 rounded-full border border-cream/40 px-5 py-2 text-sm font-medium text-cream transition hover:bg-cream/10"
-        >
-          Skip intro
-        </button>
-      ) : null}
     </div>
   );
 }
