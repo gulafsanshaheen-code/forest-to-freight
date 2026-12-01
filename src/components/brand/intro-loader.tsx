@@ -1,131 +1,179 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { prefersReducedMotion } from "@/hooks/use-count-up";
-import { DrawnWordmark } from "./wordmark";
 
 const SESSION_KEY = "tt_intro_seen";
-const INTRO_MS = 3200;
-const HOLD_MS = 250;
-const FADE_MS = 650;
+const RUN_END = 2430;
+const WIPE_START = RUN_END + 400;
+const INTRO_END = WIPE_START + 1300;
 
-type Phase = "checking" | "playing" | "leaving" | "done";
+function rememberIntro() {
+  try {
+    sessionStorage.setItem(SESSION_KEY, "1");
+  } catch {
+    // Continue when browser storage is unavailable.
+  }
+}
 
 export function IntroLoader() {
-  const [phase, setPhase] = useState<Phase>("checking");
-  const [progress, setProgress] = useState(0);
-  const skipButton = useRef<HTMLButtonElement>(null);
+  const [visible, setVisible] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    let seen = false;
+    if (prefersReducedMotion()) return;
     try {
-      seen = sessionStorage.getItem(SESSION_KEY) === "1";
+      if (sessionStorage.getItem(SESSION_KEY) === "1") return;
     } catch {
-      // The intro also works when browser storage is unavailable.
+      // The intro can still play without session storage.
     }
-
-    if (seen || prefersReducedMotion()) {
-      setPhase("done");
-      return;
-    }
-    setPhase("playing");
+    setVisible(true);
   }, []);
 
   useEffect(() => {
-    if (phase !== "playing") return;
+    if (!visible) return;
 
-    skipButton.current?.focus({ preventScroll: true });
     const start = performance.now();
     let frame = 0;
-    let hold: ReturnType<typeof setTimeout> | undefined;
+
+    function finish() {
+      rememberIntro();
+      setVisible(false);
+    }
 
     function tick(now: number) {
-      const elapsed = Math.min(1, (now - start) / INTRO_MS);
-      setProgress(Math.floor(100 * elapsed));
-      if (elapsed < 1) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        hold = setTimeout(() => setPhase("leaving"), HOLD_MS);
+      const time = now - start;
+      if (time >= INTRO_END) {
+        finish();
+        return;
       }
+      setElapsed(time);
+      frame = requestAnimationFrame(tick);
     }
 
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setPhase("leaving");
-      if (event.key === "Tab") {
-        event.preventDefault();
-        skipButton.current?.focus();
-      }
+      if (event.key === "Escape") finish();
     }
 
     frame = requestAnimationFrame(tick);
     window.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(frame);
-      clearTimeout(hold);
       window.removeEventListener("keydown", onKey);
     };
-  }, [phase]);
+  }, [visible]);
 
-  useEffect(() => {
-    if (phase !== "leaving") return;
-    try {
-      sessionStorage.setItem(SESSION_KEY, "1");
-    } catch {
-      // Continue into the app even if storage is blocked.
-    }
-    const timer = setTimeout(() => setPhase("done"), FADE_MS);
-    return () => clearTimeout(timer);
-  }, [phase]);
+  if (!visible) return null;
 
-  if (phase === "done") return null;
-  if (phase === "checking") {
-    return <div aria-hidden className="fixed inset-0 z-[100] bg-background" />;
-  }
+  const first = Math.min(1, elapsed / 1100);
+  const last = Math.min(1, Math.max(0, (elapsed - 1430) / 1000));
+  const percent = Math.round(55 * first + 45 * last);
+  const runnerExit = Math.min(1, Math.max(0, (elapsed - RUN_END) / 400));
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Loading intro"
-      className="fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden bg-burgundy-deep p-6 text-cream sm:p-12"
-      style={{
-        opacity: phase === "leaving" ? 0 : 1,
-        transition: `opacity ${FADE_MS}ms ease`,
-      }}
-    >
+    <section className="tt-intro" aria-label="Loading" data-wipe={elapsed >= WIPE_START}>
+      <style>{`
+        .tt-intro {
+          position: fixed;
+          inset: 0;
+          z-index: 100;
+          overflow: hidden;
+          --runner: 50vmin;
+        }
+        .tt-intro .curtain {
+          position: absolute;
+          inset-block: 0;
+          left: -51vh;
+          width: calc(100% + 102vh);
+          border-radius: 50vh 0 0 50vh;
+        }
+        .tt-intro[data-wipe="true"] .curtain {
+          animation: tt-slide-away 1070ms cubic-bezier(.37,0,.63,1) both;
+        }
+        @keyframes tt-slide-away {
+          from { transform: translateX(0); }
+          to { transform: translateX(calc(100vw + 102vh)); }
+        }
+        .tt-intro .track {
+          position: absolute;
+          width: 100%;
+          height: .5vw;
+          top: calc(50% + var(--runner) / 2);
+        }
+        .tt-intro .line {
+          position: absolute;
+          inset: 0;
+          background: #ffa125;
+        }
+        .tt-intro video {
+          position: absolute;
+          right: calc(var(--runner) * -.2);
+          bottom: 100%;
+          height: var(--runner);
+          width: calc(var(--runner) * 1.01626);
+          max-width: none;
+        }
+        .tt-intro .counter {
+          position: absolute;
+          top: 100%;
+          right: -.1em;
+          color: #ffa125;
+          font: 800 5vw/1 Poppins, Arial, sans-serif;
+          letter-spacing: -.06em;
+        }
+        @media (orientation: portrait) {
+          .tt-intro { --runner: 55vmin; }
+          .tt-intro .track { height: 1.5vw; }
+          .tt-intro .counter { font-size: 10vw; }
+        }
+      `}</style>
+
+      {[
+        { color: "#ffffff", delay: 230 },
+        { color: "#ffa125", delay: 100 },
+        { color: "#3b1a14", delay: 0 },
+      ].map(({ color, delay }) => (
+        <div
+          key={color}
+          aria-hidden="true"
+          className="curtain"
+          style={{ background: color, animationDelay: `${delay}ms` }}
+        />
+      ))}
+
+      {elapsed < WIPE_START && (
+        <div
+          className="track"
+          style={{ transform: `translateX(${-110 + 65 * first + 45 * last}%)` }}
+        >
+          {elapsed < RUN_END && <div className="line" />}
+          <video
+            aria-hidden="true"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="auto"
+            style={{ transform: `translateX(${75 * runnerExit}%)` }}
+          >
+            <source
+              src="https://ordix.org/video/running-loader.mov"
+              type={'video/mp4; codecs="hvc1"'}
+            />
+            <source src="https://ordix.org/video/running-loader.webm" type="video/webm" />
+          </video>
+          <span className="counter">{percent}%</span>
+        </div>
+      )}
+
       <button
-        ref={skipButton}
         type="button"
-        onClick={() => setPhase("leaving")}
-        className="self-end rounded-full border border-cream/40 px-5 py-2 text-sm hover:bg-cream/10 focus-visible:outline-2"
+        className="sr-only focus:not-sr-only focus:absolute"
+        onClick={() => {
+          rememberIntro();
+          setVisible(false);
+        }}
       >
         Skip intro
       </button>
-
-      <DrawnWordmark className="mx-auto w-[min(80vw,720px)]" />
-
-      <div>
-        <div className="mb-4 flex items-end justify-between">
-          <span className="text-sm tracking-widest">Loading</span>
-          <span
-            aria-hidden="true"
-            className="font-display text-6xl leading-none tabular-nums sm:text-8xl"
-          >
-            {progress}<span className="text-oak">%</span>
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label="Intro progress"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={progress}
-          className="h-px bg-cream/25"
-        >
-          <div
-            className="h-full origin-left bg-oak"
-            style={{ transform: `scaleX(${progress / 100})` }}
-          />
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
