@@ -28,7 +28,7 @@ function ProfitPage() {
         <Kpi label="Profit" value={tot.profit} format={(n) => money(n)} />
         <Kpi label="Average margin" value={tot.revenue ? (tot.profit / tot.revenue) * 100 : 0} format={(n) => `${n.toFixed(1)}%`} />
       </div>
-      <Panel title="Margin % by shipment"><BarsChart data={rows.map((r) => ({ ref: r.reference, pct: Math.round(r.pct * 10) / 10 }))} x="ref" y="pct" format={(n) => `${n}%`} label="Margin by shipment" signed /></Panel>
+      <Panel title="Margin % by shipment"><BarsChart data={rows.map((r) => ({ shipment: r.reference, pct: Math.round(r.pct * 10) / 10 }))} x="shipment" y="pct" format={(n) => `${n}%`} label="Margin by shipment" signed /></Panel>
       <DataTable filename="profit-per-shipment" rows={rows} cols={[
         { key: "reference", label: "Shipment", render: (r) => <Link to="/m/shipments/$id" params={{ id: r.id }} className="font-mono underline">{r.reference}</Link> },
         { key: "revenue", label: "Revenue", csv: (r) => r.revenue.toFixed(2), render: (r) => <>{money(r.revenue)}{r.estimated ? <span className="ml-1 text-xs text-muted-foreground" title="Includes unsold stock at list price">est.</span> : null}</> },

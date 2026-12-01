@@ -92,7 +92,7 @@ function Dashboard() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         {has(roles, "admin", "management", "sales") ? <Panel title="Pipeline by stage"><BarsChart data={byStage} x="stage" y="value" format={(n) => money(n)} label="Pipeline value by stage" /></Panel> : null}
-        {has(roles, "admin", "management", "accounts") ? <Panel title="Margin by shipment"><BarsChart data={withProfit.map((p) => ({ ref: p.reference, pct: Math.round(p.pct * 10) / 10 }))} x="ref" y="pct" format={(n) => `${n}%`} label="Margin % by shipment" signed /></Panel> : null}
+        {has(roles, "admin", "management", "accounts") ? <Panel title="Margin by shipment"><BarsChart data={withProfit.map((p) => ({ shipment: p.reference, pct: Math.round(p.pct * 10) / 10 }))} x="shipment" y="pct" format={(n) => `${n}%`} label="Margin % by shipment" signed /></Panel> : null}
         {has(roles, "admin", "management", "yard", "logistics", "sales") ? <Panel title="Free stock by species"><BarsChart data={bySpecies} x="species" y="m3" format={(n) => `${n} m³`} label="Free stock by species" /></Panel> : null}
         {has(roles, "admin", "management", "accounts") ? <Panel title="Receivables ageing (GBP)" action={<Link to="/m/invoices" className="text-sm underline">Invoices</Link>}><BarsChart data={ageing} x="bucket" y="value" format={(n) => money(n)} label="Receivables by age" /></Panel> : null}
       </div>
