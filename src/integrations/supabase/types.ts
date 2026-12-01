@@ -1483,6 +1483,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      allocate_lot: {
+        Args: { _line_id: string; _lot_id: string; _volume: number }
+        Returns: undefined
+      }
       convert_quote_to_order: { Args: { _quote_id: string }; Returns: string }
       has_any_role: {
         Args: {

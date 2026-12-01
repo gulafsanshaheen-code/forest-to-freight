@@ -51,3 +51,12 @@ describe("CSV and bank matching", () => {
     expect(matchBankLine({ amount: 9, reference: null, description: "x" }, inv)).toBeNull();
   });
 });
+import { certState } from "@/lib/calc";
+describe("certificate expiry alerts", () => {
+  const today = new Date("2026-06-30");
+  it("expired, expiring within 30 days, valid", () => {
+    expect(certState("2026-06-29", today)).toBe("expired");
+    expect(certState("2026-07-20", today)).toBe("expiring");
+    expect(certState("2026-09-30", today)).toBe("valid");
+  });
+});

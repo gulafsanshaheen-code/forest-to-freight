@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ArrowRight, Pencil, Plus, Ship } from "lucide-react";
@@ -18,7 +18,7 @@ import { RouteMap } from "@/components/erp/route-map";
 import { EmptyState } from "@/components/brand/empty-state";
 import { APP } from "@/config/app";
 
-export const Route = createFileRoute("/_authenticated/m/shipments")({
+export const Route = createFileRoute("/_authenticated/m/shipments/")({
   head: () => ({
     meta: [
       { title: `Shipments — ${APP.name}` },
@@ -144,7 +144,7 @@ function ShipmentsPage() {
                   >
                     <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
                       <div className="min-w-0">
-                        <p className="truncate font-semibold">{s.vessel ?? "Vessel TBC"} · {s.origin_port} → {s.destination_port}</p>
+                        <p className="truncate font-semibold"><Link to="/m/shipments/$id" params={{ id: s.id }} className="hover:underline">{s.vessel ?? "Vessel TBC"} · {s.origin_port} → {s.destination_port}</Link></p>
                         <p className="truncate text-xs text-muted-foreground">
                           {s.reference} · {s.direction === "export" ? "Export" : "Import"} · {s.containers} containers · ETA {s.eta ? new Date(s.eta).toLocaleDateString("en-GB") : "—"}
                         </p>
@@ -159,6 +159,9 @@ function ShipmentsPage() {
                         <li key={st} className={SHIPMENT_FLOW.indexOf(st) <= SHIPMENT_FLOW.indexOf(s.status as (typeof SHIPMENT_FLOW)[number]) ? "font-semibold text-foreground" : ""}>{STATUS_LABEL[st]}</li>
                       ))}
                     </ol>
+                    <div className="mt-3 flex justify-end gap-2">
+                      <Button asChild variant="outline" size="sm" className="rounded-full"><Link to="/m/shipments/$id" params={{ id: s.id }}>Open detail</Link></Button>
+                    </div>
                     {editable ? (
                       <div className="mt-3 flex justify-end gap-2">
                         <Button variant="ghost" size="sm" onClick={() => { setErrors({}); setForm({ id: s.id, reference: s.reference, vessel: s.vessel ?? "", direction: s.direction === "export" ? "export" : "import", origin_port: s.origin_port, destination_port: s.destination_port, etd: s.etd ?? "", eta: s.eta ?? "", status: s.status, progress: String(s.progress), containers: String(s.containers) }); }}>

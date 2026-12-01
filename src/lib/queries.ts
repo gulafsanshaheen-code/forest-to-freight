@@ -113,7 +113,7 @@ export const ordersQuery = queryOptions({
 export const posQuery = queryOptions({
   queryKey: ["pos"],
   queryFn: async () => {
-    const { data, error } = await supabase.from("purchase_orders").select("id, number, status, total, currency, created_at, expected_date, supplier_id, sales_order_id, shipment_id, companies(name), shipments(reference)").order("created_at", { ascending: false });
+    const { data, error } = await supabase.from("purchase_orders").select("id, number, status, total, currency, created_at, expected_date, supplier_id, sales_order_id, shipment_id, companies(name), shipments!purchase_orders_shipment_id_fkey(reference)").order("created_at", { ascending: false });
     if (error) throw error;
     return data;
   },

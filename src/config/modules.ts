@@ -4,6 +4,10 @@ import {
 } from "lucide-react";
 import type { AppRole } from "./app";
 
+export type DbTable =
+  | "deals" | "companies" | "contacts" | "quotes" | "sales_orders" | "purchase_orders"
+  | "shipments" | "inventory_lots" | "products" | "invoices" | "payments" | "supplier_bills";
+
 export type TableName =
   | "deals" | "companies" | "contacts" | "quotes" | "sales_orders" | "purchase_orders"
   | "shipments" | "inventory_lots" | "products" | "invoices" | "payments"
@@ -15,7 +19,7 @@ export type ModuleDef = {
   icon: LucideIcon;
   group: string;
   roles: AppRole[];
-  table?: TableName;
+  table?: DbTable;
   blurb: string;
   art: "pile" | "container" | "ship" | "crane" | "forest";
 };

@@ -80,7 +80,7 @@ const STATUS_TONE: Record<string, keyof typeof TONE> = {
   quarantine: "bad", in_transit: "warn", booked: "muted", at_sea: "warn", customs: "warn", matched: "good", mismatch: "bad", "in review": "warn", expired: "bad", expiring: "warn", valid: "good",
   part_paid: "warn", ready_to_ship: "good",
 };
-export function StatusBadge({ status, label }: { status: string; label?: string }) {
+export function StatusBadge({ status, label }: { status: string; label?: string | undefined }) {
   const tone = TONE[STATUS_TONE[status] ?? "muted"];
   return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${tone}`}>{label ?? status.replace(/_/g, " ")}</span>;
 }

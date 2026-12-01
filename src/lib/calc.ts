@@ -145,3 +145,10 @@ export function docNumber(prefix: string, now = new Date()) {
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);
 export const addDays = (days: number, from = new Date()) => isoDate(new Date(from.getTime() + days * 86400000));
 export const fmtDate = (d: string | null | undefined) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
+
+/** Certificate state: expired, expiring within 30 days, or valid. */
+export function certState(expires: string | null, today = new Date()) {
+  if (!expires) return "valid";
+  const left = -daysBetween(expires, today);
+  return left < 0 ? "expired" : left <= 30 ? "expiring" : "valid";
+}

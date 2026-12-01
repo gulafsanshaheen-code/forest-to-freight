@@ -146,7 +146,7 @@ function PipelinePage() {
         {([["Owner", fOwner, setFOwner, people.map((p) => [p.id, p.full_name])], ["Species", fSpecies, setFSpecies, species.map((x) => [x, x])], ["Country", fCountry, setFCountry, countries.map((x) => [x, x])]] as const).map(([label, val, set, opts]) => (
           <Select key={label} value={val} onValueChange={set}>
             <SelectTrigger className="w-48 rounded-full" aria-label={`Filter by ${label.toLowerCase()}`}><SelectValue /></SelectTrigger>
-            <SelectContent><SelectItem value={ALL}>All {label === "Country" ? "countries" : label === "Species" ? "species" : "owners"}</SelectItem>{opts.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+            <SelectContent><SelectItem value={ALL}>All {label === "Country" ? "countries" : label === "Species" ? "species" : "owners"}</SelectItem>{opts.map(([v, l]) => <SelectItem key={v ?? ""} value={v ?? ""}>{l}</SelectItem>)}</SelectContent>
           </Select>
         ))}
         {fOwner !== ALL || fSpecies !== ALL || fCountry !== ALL ? <Button variant="ghost" className="rounded-full" onClick={() => { setFOwner(ALL); setFSpecies(ALL); setFCountry(ALL); }}>Clear filters</Button> : null}

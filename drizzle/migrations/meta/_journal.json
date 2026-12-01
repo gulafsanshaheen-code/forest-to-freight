@@ -29,6 +29,13 @@
       "when": 1796155970867,
       "tag": "0003_fix_convert_and_storage",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796156392060,
+      "tag": "0004_allocate_lot_function",
+      "breakpoints": true
     }
   ]
 }
