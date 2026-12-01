@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ChevronLeft, ChevronRight, KanbanSquare, Plus, Trash2 } from "lucide-react";
@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { companiesQuery, dealsQuery, gbp } from "@/lib/queries";
+import { companiesQuery, dealsQuery, gbp, productsQuery, profilesQuery, SPECIES_LIST } from "@/lib/queries";
+import { m3 } from "@/lib/calc";
 import { useSession } from "@/hooks/use-session";
 import { canWrite } from "@/config/modules";
 import { STAGES, STAGE_LABEL, moveCard, probabilityFor, type Stage } from "@/config/deals";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/m/pipeline")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(dealsQuery), context.queryClient.ensureQueryData(companiesQuery)]),
+  loader: ({ context }) => Promise.all([dealsQuery, companiesQuery, profilesQuery, productsQuery].map((q) => context.queryClient.ensureQueryData(q as typeof dealsQuery))),
   component: PipelinePage,
   errorComponent: () => <p className="text-destructive">The pipeline didn't load. Please refresh.</p>,
   notFoundComponent: () => <p>Not found.</p>,
@@ -36,13 +37,23 @@ export const Route = createFileRoute("/_authenticated/m/pipeline")({
 type Deal = ReturnType<typeof useDeals>[number];
 function useDeals() { return useSuspenseQuery(dealsQuery).data; }
 
-type Form = { id?: string; title: string; company_id: string; stage: Stage; value: string; probability: string; expected_close: string };
+type Form = { id?: string; title: string; company_id: string; stage: Stage; value: string; probability: string; expected_close: string; species: string; volume_m3: string };
+const ALL = "__all";
 
 function PipelinePage() {
   const me = useSession();
   const qc = useQueryClient();
-  const deals = useDeals();
+  const allDeals = useDeals();
+  const navigate = useNavigate();
   const { data: companies } = useSuspenseQuery(companiesQuery);
+  const { data: people } = useSuspenseQuery(profilesQuery);
+  const { data: products } = useSuspenseQuery(productsQuery);
+  const species = SPECIES_LIST(products);
+  const [fOwner, setFOwner] = useState(ALL);
+  const [fSpecies, setFSpecies] = useState(ALL);
+  const [fCountry, setFCountry] = useState(ALL);
+  const countries = Array.from(new Set(allDeals.map((d) => d.companies?.country).filter((c): c is string => !!c))).sort();
+  const deals = allDeals.filter((d) => (fOwner === ALL || d.owner_id === fOwner) && (fSpecies === ALL || d.species === fSpecies) && (fCountry === ALL || d.companies?.country === fCountry));
   const editable = canWrite(me?.roles ?? [], "deals");
   const [dragId, setDragId] = useState<string | null>(null);
   const [over, setOver] = useState<{ stage: Stage; index: number } | null>(null);
@@ -77,20 +88,20 @@ function PipelinePage() {
     onSuccess: (_d, v) => v.stage === "won" && toast.success("Deal won 🎉"),
   });
 
-  const moveTo = (id: string, stage: Stage, index: number) => move.mutate({ id, stage, changed: moveCard(deals, id, stage, index) });
+  const moveTo = (id: string, stage: Stage, index: number) => move.mutate({ id, stage, changed: moveCard(allDeals, id, stage, index) });
 
   const save = useMutation({
     mutationFn: async (f: Form) => {
       const row = {
         title: f.title.trim(), company_id: f.company_id, stage: f.stage,
         value: Number(f.value), probability: probabilityFor(f.stage, Number(f.probability)),
-        expected_close: f.expected_close || null,
+        expected_close: f.expected_close || null, species: f.species || null, volume_m3: Number(f.volume_m3) || 0,
       };
       if (f.id) {
         const { error } = await supabase.from("deals").update(row).eq("id", f.id);
         if (error) throw error;
       } else {
-        const position = deals.filter((d) => d.stage === f.stage).length;
+        const position = allDeals.filter((d) => d.stage === f.stage).length;
         const { error } = await supabase.from("deals").insert({ ...row, position, owner_id: me?.id ?? null });
         if (error) throw error;
       }
@@ -127,10 +138,19 @@ function PipelinePage() {
       <PageHeader
         icon={KanbanSquare}
         title="Pipeline"
-        subtitle={`${gbp(openTotal)} open · ${gbp(weighted)} weighted`}
-        action={editable ? <Button className="rounded-full" onClick={() => { setErrors({}); setForm({ title: "", company_id: "", stage: "lead", value: "", probability: "10", expected_close: "" }); }}><Plus />New deal</Button> : null}
+        subtitle={`${gbp(openTotal)} open · ${gbp(weighted)} weighted · drag cards or use the arrows`}
+        action={editable ? <Button className="rounded-full" onClick={() => { setErrors({}); setForm({ title: "", company_id: "", stage: "lead", value: "", probability: "10", expected_close: "", species: "", volume_m3: "" }); }}><Plus />New deal</Button> : null}
       />
       {!editable ? <p className="text-sm text-muted-foreground">Your role can view the pipeline but not change it.</p> : null}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter deals">
+        {([["Owner", fOwner, setFOwner, people.map((p) => [p.id, p.full_name])], ["Species", fSpecies, setFSpecies, species.map((x) => [x, x])], ["Country", fCountry, setFCountry, countries.map((x) => [x, x])]] as const).map(([label, val, set, opts]) => (
+          <Select key={label} value={val} onValueChange={set}>
+            <SelectTrigger className="w-48 rounded-full" aria-label={`Filter by ${label.toLowerCase()}`}><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value={ALL}>All {label === "Country" ? "countries" : label === "Species" ? "species" : "owners"}</SelectItem>{opts.map(([v, l]) => <SelectItem key={v} value={v}>{l}</SelectItem>)}</SelectContent>
+          </Select>
+        ))}
+        {fOwner !== ALL || fSpecies !== ALL || fCountry !== ALL ? <Button variant="ghost" className="rounded-full" onClick={() => { setFOwner(ALL); setFSpecies(ALL); setFCountry(ALL); }}>Clear filters</Button> : null}
+      </div>
 
       <div className="-mx-4 overflow-x-auto px-4 pb-4 md:-mx-8 md:px-8">
         <div className="grid min-w-[1200px] grid-cols-6 gap-4">
@@ -169,9 +189,11 @@ function PipelinePage() {
                           onDragOver={(e) => { if (!dragId) return; e.preventDefault(); e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); const idx = e.clientY < r.top + r.height / 2 ? i : i + 1; if (!isOver || over.index !== idx) setOver({ stage, index: idx }); }}
                           className={`group rounded-2xl border bg-card p-3 shadow-sm transition-all duration-200 ${editable ? "cursor-grab active:cursor-grabbing" : ""} ${dragId === d.id ? "rotate-2 scale-[1.03] opacity-60 shadow-xl" : "hover:-translate-y-0.5 hover:shadow-md"}`}
                         >
-                          <button type="button" className="w-full text-left" onClick={() => { setErrors({}); setForm({ id: d.id, title: d.title, company_id: d.company_id, stage: d.stage, value: String(d.value), probability: String(d.probability), expected_close: d.expected_close ?? "" }); }} disabled={!editable} aria-label={`Edit deal ${d.title}`}>
-                            <p className="text-sm font-semibold leading-snug">{d.title}</p>
-                            <p className="mt-0.5 truncate text-xs text-muted-foreground">{d.companies?.name}</p>
+                          <button type="button" className="w-full text-left" onClick={() => void navigate({ to: "/m/leads/$id", params: { id: d.id } })} aria-label={`Open lead ${d.title}`}>
+                            <p className="truncate text-sm font-semibold leading-snug">{d.companies?.name}</p>
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">{d.title}</p>
+                            <p className="mt-1 flex justify-between gap-2 text-xs"><span className="truncate">{d.species ?? "Species tbc"}</span><span className="shrink-0 tabular-nums">{m3(Number(d.volume_m3))}</span></p>
+                            {d.source === "Website" ? <span className="mt-1 inline-block rounded-full bg-accent px-2 text-[10px] font-semibold uppercase">Website</span> : null}
                             <div className="mt-2 flex items-center justify-between text-xs">
                               <span className="font-semibold tabular-nums">{gbp(Number(d.value))}</span>
                               <span className="text-muted-foreground">{d.probability}%</span>
@@ -217,6 +239,13 @@ function PipelinePage() {
                   </Select>
                 </Field>
                 <Field label="Expected close" id="d-close"><Input id="d-close" type="date" value={form.expected_close} onChange={(e) => setForm({ ...form, expected_close: e.target.value })} /></Field>
+                <Field label="Species" id="d-species">
+                  <Select value={form.species} onValueChange={(v) => setForm({ ...form, species: v })}>
+                    <SelectTrigger id="d-species"><SelectValue placeholder="Choose species" /></SelectTrigger>
+                    <SelectContent>{species.map((x) => <SelectItem key={x} value={x}>{x}</SelectItem>)}</SelectContent>
+                  </Select>
+                </Field>
+                <Field label="Volume (m³)" id="d-vol"><Input id="d-vol" type="number" min={0} step="0.1" value={form.volume_m3} onChange={(e) => setForm({ ...form, volume_m3: e.target.value })} /></Field>
                 <Field label="Value (£)" id="d-value" error={errors.value}><Input id="d-value" type="number" min={0} step="100" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} /></Field>
                 <Field label="Probability (%)" id="d-prob" error={errors.probability}><Input id="d-prob" type="number" min={0} max={100} value={form.probability} onChange={(e) => setForm({ ...form, probability: e.target.value })} /></Field>
               </div>

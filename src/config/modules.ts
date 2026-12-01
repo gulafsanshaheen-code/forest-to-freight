@@ -1,12 +1,13 @@
 import {
   LayoutDashboard, KanbanSquare, Building2, Users, FileText, ShoppingCart, ClipboardList,
-  Ship, Warehouse, Trees, Receipt, Banknote, BarChart3, ShieldCheck, type LucideIcon,
+  Ship, Warehouse, Trees, Receipt, Banknote, BarChart3, ShieldCheck, FileCheck2, FileStack, TrendingUp, History, type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "./app";
 
 export type TableName =
   | "deals" | "companies" | "contacts" | "quotes" | "sales_orders" | "purchase_orders"
-  | "shipments" | "inventory_lots" | "products" | "invoices" | "payments";
+  | "shipments" | "inventory_lots" | "products" | "invoices" | "payments"
+  | "compliance" | "due_diligence" | "shipment_costs" | "supplier_bills" | "bank_lines";
 
 export type ModuleDef = {
   key: string;
@@ -31,15 +32,19 @@ export const MODULES: ModuleDef[] = [
   { key: "shipments", title: "Shipments", icon: Ship, group: "Supply", roles: ["admin", "logistics", "yard", "management", "sales"], table: "shipments", blurb: "Vessels, containers and routes on the map.", art: "ship" },
   { key: "stock", title: "Yard stock", icon: Warehouse, group: "Supply", roles: ["admin", "yard", "logistics", "sales", "management"], table: "inventory_lots", blurb: "Lots by bay, volume and status.", art: "pile" },
   { key: "products", title: "Products", icon: Trees, group: "Supply", roles: ALL, table: "products", blurb: "Species, grades, sizes and prices.", art: "pile" },
+  { key: "compliance", title: "Compliance centre", icon: FileCheck2, group: "Compliance", roles: ["admin", "logistics", "yard", "management"], blurb: "Certificates, checklists and due diligence evidence.", art: "forest" },
   { key: "invoices", title: "Invoices", icon: Receipt, group: "Finance", roles: ["admin", "accounts", "management"], table: "invoices", blurb: "Issue, chase and reconcile invoices.", art: "container" },
-  { key: "payments", title: "Payments", icon: Banknote, group: "Finance", roles: ["admin", "accounts", "management"], table: "payments", blurb: "Money in, matched to invoices.", art: "container" },
-  { key: "reports", title: "Reports", icon: BarChart3, group: "Insight", roles: ["admin", "management", "accounts"], blurb: "Margins, volumes and trends.", art: "crane" },
+  { key: "payments", title: "Bank & payments", icon: Banknote, group: "Finance", roles: ["admin", "accounts", "management"], table: "payments", blurb: "Import bank lines and match them to invoices.", art: "container" },
+  { key: "bills", title: "Supplier bills", icon: FileStack, group: "Finance", roles: ["admin", "accounts", "management"], table: "supplier_bills", blurb: "Mill invoices matched to purchase orders.", art: "container" },
+  { key: "profit", title: "Profit per shipment", icon: TrendingUp, group: "Insight", roles: ["admin", "management", "accounts"], blurb: "Revenue less purchase and landed cost.", art: "ship" },
+  { key: "reports", title: "Reports", icon: BarChart3, group: "Insight", roles: ["admin", "management", "accounts"], blurb: "Every list, exportable to CSV.", art: "crane" },
+  { key: "audit", title: "Audit trail", icon: History, group: "Insight", roles: ["admin", "management"], blurb: "Who changed what, and when.", art: "crane" },
 ];
 
 export const DASHBOARD = { key: "dashboard", title: "Dashboard", icon: LayoutDashboard };
 export const USERS_MODULE = { key: "users", title: "Users & roles", icon: ShieldCheck };
 
-export const GROUPS = ["CRM", "Sales", "Supply", "Finance", "Insight"] as const;
+export const GROUPS = ["CRM", "Sales", "Supply", "Compliance", "Finance", "Insight"] as const;
 
 export function visibleModules(roles: AppRole[]) {
   return MODULES.filter((m) => m.roles.some((r) => roles.includes(r)));
@@ -51,6 +56,18 @@ export const WRITE_ROLES: Partial<Record<TableName, AppRole[]>> = {
   contacts: ["admin", "sales", "management"],
   deals: ["admin", "sales", "management"],
   shipments: ["admin", "logistics"],
+  quotes: ["admin", "sales", "management"],
+  sales_orders: ["admin", "sales", "accounts"],
+  purchase_orders: ["admin", "logistics", "accounts", "management"],
+  inventory_lots: ["admin", "yard", "logistics"],
+  products: ["admin", "management", "yard"],
+  invoices: ["admin", "accounts"],
+  payments: ["admin", "accounts"],
+  compliance: ["admin", "logistics"],
+  due_diligence: ["admin", "logistics", "yard"],
+  shipment_costs: ["admin", "logistics", "accounts"],
+  supplier_bills: ["admin", "accounts"],
+  bank_lines: ["admin", "accounts"],
 };
 
 export function canWrite(roles: AppRole[], table: TableName) {

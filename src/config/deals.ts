@@ -1,7 +1,7 @@
 export const STAGES = ["lead", "qualified", "quote", "negotiation", "won", "lost"] as const;
 export type Stage = (typeof STAGES)[number];
 export const STAGE_LABEL: Record<Stage, string> = {
-  lead: "Lead", qualified: "Qualified", quote: "Quote sent", negotiation: "Negotiation", won: "Won", lost: "Lost",
+  lead: "New", qualified: "Qualified", quote: "Quote sent", negotiation: "Negotiation", won: "Won", lost: "Lost",
 };
 
 /** Won deals are certain, lost deals are zero; other stages keep the probability the user set. */

@@ -19,6 +19,11 @@ import { Route as AuthenticatedMModuleRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedMContactsRouteImport } from './routes/_authenticated/m/contacts'
 import { Route as AuthenticatedMPipelineRouteImport } from './routes/_authenticated/m/pipeline'
 import { Route as AuthenticatedMShipmentsRouteImport } from './routes/_authenticated/m/shipments'
+import { Route as AuthenticatedMLeadsIdRouteImport } from './routes/_authenticated/m/leads.$id'
+import { Route as AuthenticatedMOrdersIndexRouteImport } from './routes/_authenticated/m/orders.index'
+import { Route as AuthenticatedMOrdersIdRouteImport } from './routes/_authenticated/m/orders.$id'
+import { Route as AuthenticatedMQuotesIndexRouteImport } from './routes/_authenticated/m/quotes.index'
+import { Route as AuthenticatedMQuotesIdRouteImport } from './routes/_authenticated/m/quotes.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +74,33 @@ const AuthenticatedMShipmentsRoute = AuthenticatedMShipmentsRouteImport.update({
   path: '/m/shipments',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMLeadsIdRoute = AuthenticatedMLeadsIdRouteImport.update({
+  id: '/m/leads/$id',
+  path: '/m/leads/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMOrdersIndexRoute =
+  AuthenticatedMOrdersIndexRouteImport.update({
+    id: '/m/orders/',
+    path: '/m/orders/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMOrdersIdRoute = AuthenticatedMOrdersIdRouteImport.update({
+  id: '/m/orders/$id',
+  path: '/m/orders/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMQuotesIndexRoute =
+  AuthenticatedMQuotesIndexRouteImport.update({
+    id: '/m/quotes/',
+    path: '/m/quotes/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMQuotesIdRoute = AuthenticatedMQuotesIdRouteImport.update({
+  id: '/m/quotes/$id',
+  path: '/m/quotes/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,6 +112,11 @@ export interface FileRoutesByFullPath {
   '/m/contacts': typeof AuthenticatedMContactsRoute
   '/m/pipeline': typeof AuthenticatedMPipelineRoute
   '/m/shipments': typeof AuthenticatedMShipmentsRoute
+  '/m/leads/$id': typeof AuthenticatedMLeadsIdRoute
+  '/m/orders/$id': typeof AuthenticatedMOrdersIdRoute
+  '/m/quotes/$id': typeof AuthenticatedMQuotesIdRoute
+  '/m/orders/': typeof AuthenticatedMOrdersIndexRoute
+  '/m/quotes/': typeof AuthenticatedMQuotesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,6 +128,11 @@ export interface FileRoutesByTo {
   '/m/contacts': typeof AuthenticatedMContactsRoute
   '/m/pipeline': typeof AuthenticatedMPipelineRoute
   '/m/shipments': typeof AuthenticatedMShipmentsRoute
+  '/m/leads/$id': typeof AuthenticatedMLeadsIdRoute
+  '/m/orders/$id': typeof AuthenticatedMOrdersIdRoute
+  '/m/quotes/$id': typeof AuthenticatedMQuotesIdRoute
+  '/m/orders': typeof AuthenticatedMOrdersIndexRoute
+  '/m/quotes': typeof AuthenticatedMQuotesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,6 +146,11 @@ export interface FileRoutesById {
   '/_authenticated/m/contacts': typeof AuthenticatedMContactsRoute
   '/_authenticated/m/pipeline': typeof AuthenticatedMPipelineRoute
   '/_authenticated/m/shipments': typeof AuthenticatedMShipmentsRoute
+  '/_authenticated/m/leads/$id': typeof AuthenticatedMLeadsIdRoute
+  '/_authenticated/m/orders/$id': typeof AuthenticatedMOrdersIdRoute
+  '/_authenticated/m/quotes/$id': typeof AuthenticatedMQuotesIdRoute
+  '/_authenticated/m/orders/': typeof AuthenticatedMOrdersIndexRoute
+  '/_authenticated/m/quotes/': typeof AuthenticatedMQuotesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,6 +164,11 @@ export interface FileRouteTypes {
     | '/m/contacts'
     | '/m/pipeline'
     | '/m/shipments'
+    | '/m/leads/$id'
+    | '/m/orders/$id'
+    | '/m/quotes/$id'
+    | '/m/orders/'
+    | '/m/quotes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,6 +180,11 @@ export interface FileRouteTypes {
     | '/m/contacts'
     | '/m/pipeline'
     | '/m/shipments'
+    | '/m/leads/$id'
+    | '/m/orders/$id'
+    | '/m/quotes/$id'
+    | '/m/orders'
+    | '/m/quotes'
   id:
     | '__root__'
     | '/'
@@ -140,6 +197,11 @@ export interface FileRouteTypes {
     | '/_authenticated/m/contacts'
     | '/_authenticated/m/pipeline'
     | '/_authenticated/m/shipments'
+    | '/_authenticated/m/leads/$id'
+    | '/_authenticated/m/orders/$id'
+    | '/_authenticated/m/quotes/$id'
+    | '/_authenticated/m/orders/'
+    | '/_authenticated/m/quotes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -221,6 +283,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMShipmentsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/m/leads/$id': {
+      id: '/_authenticated/m/leads/$id'
+      path: '/m/leads/$id'
+      fullPath: '/m/leads/$id'
+      preLoaderRoute: typeof AuthenticatedMLeadsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/m/orders/': {
+      id: '/_authenticated/m/orders/'
+      path: '/m/orders'
+      fullPath: '/m/orders/'
+      preLoaderRoute: typeof AuthenticatedMOrdersIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/m/orders/$id': {
+      id: '/_authenticated/m/orders/$id'
+      path: '/m/orders/$id'
+      fullPath: '/m/orders/$id'
+      preLoaderRoute: typeof AuthenticatedMOrdersIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/m/quotes/': {
+      id: '/_authenticated/m/quotes/'
+      path: '/m/quotes'
+      fullPath: '/m/quotes/'
+      preLoaderRoute: typeof AuthenticatedMQuotesIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/m/quotes/$id': {
+      id: '/_authenticated/m/quotes/$id'
+      path: '/m/quotes/$id'
+      fullPath: '/m/quotes/$id'
+      preLoaderRoute: typeof AuthenticatedMQuotesIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -231,6 +328,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMContactsRoute: typeof AuthenticatedMContactsRoute
   AuthenticatedMPipelineRoute: typeof AuthenticatedMPipelineRoute
   AuthenticatedMShipmentsRoute: typeof AuthenticatedMShipmentsRoute
+  AuthenticatedMLeadsIdRoute: typeof AuthenticatedMLeadsIdRoute
+  AuthenticatedMOrdersIdRoute: typeof AuthenticatedMOrdersIdRoute
+  AuthenticatedMQuotesIdRoute: typeof AuthenticatedMQuotesIdRoute
+  AuthenticatedMOrdersIndexRoute: typeof AuthenticatedMOrdersIndexRoute
+  AuthenticatedMQuotesIndexRoute: typeof AuthenticatedMQuotesIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -240,6 +342,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMContactsRoute: AuthenticatedMContactsRoute,
   AuthenticatedMPipelineRoute: AuthenticatedMPipelineRoute,
   AuthenticatedMShipmentsRoute: AuthenticatedMShipmentsRoute,
+  AuthenticatedMLeadsIdRoute: AuthenticatedMLeadsIdRoute,
+  AuthenticatedMOrdersIdRoute: AuthenticatedMOrdersIdRoute,
+  AuthenticatedMQuotesIdRoute: AuthenticatedMQuotesIdRoute,
+  AuthenticatedMOrdersIndexRoute: AuthenticatedMOrdersIndexRoute,
+  AuthenticatedMQuotesIndexRoute: AuthenticatedMQuotesIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

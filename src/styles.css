@@ -207,3 +207,12 @@
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* Printable documents: only .print-area is printed (pro-forma, delivery order, packing list, labels). */
+@media print {
+  body * { visibility: hidden !important; }
+  .print-area, .print-area * { visibility: visible !important; }
+  .print-area { position: absolute; inset: 0; margin: 0; padding: 12mm; background: white; color: black; box-shadow: none; border: 0; }
+  .no-print { display: none !important; }
+  @page { size: A4; margin: 10mm; }
+}
