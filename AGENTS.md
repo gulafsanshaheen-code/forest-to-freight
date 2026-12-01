@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Brand name, tagline and demo settings live only in `src/config/app.ts`; never hard-code the name elsewhere. Why: name is a placeholder.
+- Sidebar modules and their role visibility live in `src/config/modules.ts`. Why: one source for nav, search and tests.
+- Roles live in `public.user_roles`; RLS uses `is_staff`, `has_role`, `has_any_role`. Writes per table are role-scoped (invoices/payments: admin+accounts only). Why: sales must not edit accounting.
+- Demo accounts are created on demand by `prepareDemoUser` (public server fn limited to the six fixed emails in `DEMO_USERS`). Why: no hand-edited auth rows and no global auto-confirm.
+- Illustrations are inline SVG in `src/components/brand/illustrations.tsx`, stroked with `--cream`/`--oak` for burgundy backgrounds. Why: original art, animatable.
+- No non-essential cookies: consent defaults set `consentAskEverywhere = true`; sidebar state uses localStorage, not a cookie.
+- All motion must be disabled by the `prefers-reduced-motion` block in `src/styles.css`; use the `animate-*` utilities defined there.
