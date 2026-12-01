@@ -16,6 +16,9 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedMModuleRouteImport } from './routes/_authenticated/m/$module'
+import { Route as AuthenticatedMContactsRouteImport } from './routes/_authenticated/m/contacts'
+import { Route as AuthenticatedMPipelineRouteImport } from './routes/_authenticated/m/pipeline'
+import { Route as AuthenticatedMShipmentsRouteImport } from './routes/_authenticated/m/shipments'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -51,6 +54,21 @@ const AuthenticatedMModuleRoute = AuthenticatedMModuleRouteImport.update({
   path: '/m/$module',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMContactsRoute = AuthenticatedMContactsRouteImport.update({
+  id: '/m/contacts',
+  path: '/m/contacts',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMPipelineRoute = AuthenticatedMPipelineRouteImport.update({
+  id: '/m/pipeline',
+  path: '/m/pipeline',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMShipmentsRoute = AuthenticatedMShipmentsRouteImport.update({
+  id: '/m/shipments',
+  path: '/m/shipments',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,6 +77,9 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/m/$module': typeof AuthenticatedMModuleRoute
+  '/m/contacts': typeof AuthenticatedMContactsRoute
+  '/m/pipeline': typeof AuthenticatedMPipelineRoute
+  '/m/shipments': typeof AuthenticatedMShipmentsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -67,6 +88,9 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/m/$module': typeof AuthenticatedMModuleRoute
+  '/m/contacts': typeof AuthenticatedMContactsRoute
+  '/m/pipeline': typeof AuthenticatedMPipelineRoute
+  '/m/shipments': typeof AuthenticatedMShipmentsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,13 +101,33 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/m/$module': typeof AuthenticatedMModuleRoute
+  '/_authenticated/m/contacts': typeof AuthenticatedMContactsRoute
+  '/_authenticated/m/pipeline': typeof AuthenticatedMPipelineRoute
+  '/_authenticated/m/shipments': typeof AuthenticatedMShipmentsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/privacy' | '/dashboard' | '/admin/users' | '/m/$module'
+    | '/'
+    | '/auth'
+    | '/privacy'
+    | '/dashboard'
+    | '/admin/users'
+    | '/m/$module'
+    | '/m/contacts'
+    | '/m/pipeline'
+    | '/m/shipments'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/privacy' | '/dashboard' | '/admin/users' | '/m/$module'
+  to:
+    | '/'
+    | '/auth'
+    | '/privacy'
+    | '/dashboard'
+    | '/admin/users'
+    | '/m/$module'
+    | '/m/contacts'
+    | '/m/pipeline'
+    | '/m/shipments'
   id:
     | '__root__'
     | '/'
@@ -93,6 +137,9 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/admin/users'
     | '/_authenticated/m/$module'
+    | '/_authenticated/m/contacts'
+    | '/_authenticated/m/pipeline'
+    | '/_authenticated/m/shipments'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -153,6 +200,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMModuleRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/m/contacts': {
+      id: '/_authenticated/m/contacts'
+      path: '/m/contacts'
+      fullPath: '/m/contacts'
+      preLoaderRoute: typeof AuthenticatedMContactsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/m/pipeline': {
+      id: '/_authenticated/m/pipeline'
+      path: '/m/pipeline'
+      fullPath: '/m/pipeline'
+      preLoaderRoute: typeof AuthenticatedMPipelineRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/m/shipments': {
+      id: '/_authenticated/m/shipments'
+      path: '/m/shipments'
+      fullPath: '/m/shipments'
+      preLoaderRoute: typeof AuthenticatedMShipmentsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -160,12 +228,18 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedMModuleRoute: typeof AuthenticatedMModuleRoute
+  AuthenticatedMContactsRoute: typeof AuthenticatedMContactsRoute
+  AuthenticatedMPipelineRoute: typeof AuthenticatedMPipelineRoute
+  AuthenticatedMShipmentsRoute: typeof AuthenticatedMShipmentsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
   AuthenticatedMModuleRoute: AuthenticatedMModuleRoute,
+  AuthenticatedMContactsRoute: AuthenticatedMContactsRoute,
+  AuthenticatedMPipelineRoute: AuthenticatedMPipelineRoute,
+  AuthenticatedMShipmentsRoute: AuthenticatedMShipmentsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

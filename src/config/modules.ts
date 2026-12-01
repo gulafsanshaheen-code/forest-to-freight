@@ -44,3 +44,15 @@ export const GROUPS = ["CRM", "Sales", "Supply", "Finance", "Insight"] as const;
 export function visibleModules(roles: AppRole[]) {
   return MODULES.filter((m) => m.roles.some((r) => roles.includes(r)));
 }
+
+/** Mirrors the database write policies so the UI hides actions a role can't perform. */
+export const WRITE_ROLES: Partial<Record<TableName, AppRole[]>> = {
+  companies: ["admin", "sales", "management"],
+  contacts: ["admin", "sales", "management"],
+  deals: ["admin", "sales", "management"],
+  shipments: ["admin", "logistics"],
+};
+
+export function canWrite(roles: AppRole[], table: TableName) {
+  return (WRITE_ROLES[table] ?? []).some((r) => roles.includes(r));
+}

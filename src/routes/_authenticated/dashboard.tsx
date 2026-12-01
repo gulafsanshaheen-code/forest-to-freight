@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useCountUp } from "@/hooks/use-count-up";
 import { useSession } from "@/hooks/use-session";
 import { APP } from "@/config/app";
+import { RouteMap } from "@/components/erp/route-map";
 
 const dashboardQuery = queryOptions({
   queryKey: ["dashboard"],
@@ -57,8 +58,6 @@ function Kpi({ label, value, format, icon: Icon, note }: { label: string; value:
   );
 }
 
-// Northern Europe projection box
-const proj = (lat: number, lng: number) => ({ x: ((lng + 10) / 40) * 400, y: ((65 - lat) / 18) * 240 });
 
 function Dashboard() {
   const me = useSession();
@@ -87,28 +86,7 @@ function Dashboard() {
         <section className="overflow-hidden rounded-3xl bg-burgundy p-6 text-cream" aria-labelledby="routes-h">
           <h2 id="routes-h" className="text-2xl font-semibold">Live routes</h2>
           <p className="text-sm text-cream/70">North Sea and Baltic lanes, imports and exports.</p>
-          <svg viewBox="0 0 400 240" className="mt-4 w-full" role="img" aria-label="Map of active shipment routes">
-            <rect width="400" height="240" rx="16" fill="var(--burgundy-deep)" opacity="0.5" />
-            {active.map((s) => {
-              if (s.origin_lat == null || s.dest_lat == null || s.origin_lng == null || s.dest_lng == null) return null;
-              const a = proj(Number(s.origin_lat), Number(s.origin_lng));
-              const b = proj(Number(s.dest_lat), Number(s.dest_lng));
-              const mx = (a.x + b.x) / 2;
-              const my = Math.min(a.y, b.y) - 30;
-              const t = s.progress / 100;
-              const px = (1 - t) * (1 - t) * a.x + 2 * (1 - t) * t * mx + t * t * b.x;
-              const py = (1 - t) * (1 - t) * a.y + 2 * (1 - t) * t * my + t * t * b.y;
-              return (
-                <g key={s.id}>
-                  <path d={`M${a.x} ${a.y} Q${mx} ${my} ${b.x} ${b.y}`} fill="none" stroke="var(--oak)" strokeWidth="1.6" className="animate-route" />
-                  <circle cx={a.x} cy={a.y} r="3" fill="var(--cream)" />
-                  <circle cx={b.x} cy={b.y} r="3" fill="var(--cream)" />
-                  <circle cx={px} cy={py} r="5" fill="var(--oak)" stroke="var(--cream)" strokeWidth="1.5" />
-                  <text x={b.x + 6} y={b.y + 4} fontSize="9" fill="var(--cream)" opacity="0.8">{s.destination_port}</text>
-                </g>
-              );
-            })}
-          </svg>
+          <div className="mt-4"><RouteMap legs={active} /></div>
         </section>
 
         <section className="rounded-3xl border bg-card p-6" aria-labelledby="voy-h">
