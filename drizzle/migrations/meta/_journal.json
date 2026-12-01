@@ -36,6 +36,13 @@
       "when": 1796156392060,
       "tag": "0004_allocate_lot_function",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796157929378,
+      "tag": "0005_remove_anon_product_reads",
+      "breakpoints": true
     }
   ]
 }

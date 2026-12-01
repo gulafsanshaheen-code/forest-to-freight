@@ -63,3 +63,18 @@ export async function acceptPortalQuote(token: string, name: string, date: strin
   if (ids.length) await db.from("notifications").insert(ids.map((user_id) => ({ user_id, title: "Quote accepted online", body: `Signed by ${name}. A sales order was created.`, link: `/m/quotes/${q.id}` })));
   return { ok: true as const };
 }
+
+// Columns visitors may see. Prices are deliberately excluded (no prices on the public site).
+const PUBLIC_PRODUCT_COLS = "id, sku, species, grade, treatment, dimensions, origin, unit, form, description";
+
+export async function listPublicProducts() {
+  const { data, error } = await (await admin()).from("products").select(PUBLIC_PRODUCT_COLS).order("species");
+  if (error) { console.error("listPublicProducts", error); throw new Error("Catalogue unavailable"); }
+  return data ?? [];
+}
+
+export async function getPublicProduct(id: string) {
+  const { data, error } = await (await admin()).from("products").select(PUBLIC_PRODUCT_COLS).eq("id", id).maybeSingle();
+  if (error) { console.error("getPublicProduct", error); throw new Error("Product unavailable"); }
+  return data;
+}

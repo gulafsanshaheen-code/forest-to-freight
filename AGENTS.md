@@ -41,6 +41,6 @@ use the editor.
 - Quote → order conversion and lot allocation run in DB functions `convert_quote_to_order` / `allocate_lot` (security definer, role-checked). Why: sales can reserve stock without write access to lots.
 - "Ready to ship" is enforced by the `shipment_ready_gate` trigger (required items not missing, or admin override with reason logged to `compliance_overrides`). Why: the gate must hold outside the UI.
 - Never claim legal compliance or certification in copy; compliance screens show the evidence-only disclaimer (`Disclaimer` in `src/components/erp/kit.tsx`).
-- Public site (/site), customer portal (/portal/$token) and quote requests use public server fns in `src/lib/public.functions.ts`; the portal is gated only by the quote's `share_token`. Public product reads select explicit columns (anon has no grant on `list_price`). Why: no prices online.
+- Public site (/site), customer portal (/portal/$token) and quote requests use public server fns in `src/lib/public.functions.ts`; the portal is gated only by the quote's `share_token`. Public product reads go through `fetchPublicProducts`/`fetchPublicProduct` with explicit non-price columns; anon has no table access. Why: no prices online, no direct anon reads.
 - Every audited table has the `audit_row` trigger writing to `audit_log`; add it to new business tables. Why: the audit trail screen must stay complete.
 - Lists use `DataTable` (search + CSV export); printable documents wrap content in `.print-area` and use `PrintButton`. Why: CSV for every list, browser Save-as-PDF.
