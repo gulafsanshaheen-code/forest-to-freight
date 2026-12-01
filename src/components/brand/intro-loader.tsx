@@ -1,98 +1,131 @@
-import { useEffect, useState } from "react";
-import { DrawnWordmark } from "./wordmark";
-import { TimberPile } from "./illustrations";
+import { useEffect, useRef, useState } from "react";
 import { prefersReducedMotion } from "@/hooks/use-count-up";
+import { DrawnWordmark } from "./wordmark";
 
-const KEY = "tt_intro_seen";
-type Phase = "check" | "logo" | "loading" | "exit" | "done";
+const SESSION_KEY = "tt_intro_seen";
+const INTRO_MS = 3200;
+const HOLD_MS = 250;
+const FADE_MS = 650;
+
+type Phase = "checking" | "playing" | "leaving" | "done";
 
 export function IntroLoader() {
-  const [phase, setPhase] = useState<Phase>("check");
-  const [pct, setPct] = useState(0);
+  const [phase, setPhase] = useState<Phase>("checking");
+  const [progress, setProgress] = useState(0);
+  const skipButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let seen = false;
-    try { seen = sessionStorage.getItem(KEY) === "1"; } catch { /* ignore */ }
-    if (seen) return setPhase("done");
-    if (prefersReducedMotion()) {
-      try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
-      return setPhase("done");
+    try {
+      seen = sessionStorage.getItem(SESSION_KEY) === "1";
+    } catch {
+      // The intro also works when browser storage is unavailable.
     }
-    setPhase("logo");
-    const t = setTimeout(() => setPhase("loading"), 2300);
-    return () => clearTimeout(t);
+
+    if (seen || prefersReducedMotion()) {
+      setPhase("done");
+      return;
+    }
+    setPhase("playing");
   }, []);
 
   useEffect(() => {
-    if (phase !== "loading") return;
-    let raf = 0;
+    if (phase !== "playing") return;
+
+    skipButton.current?.focus({ preventScroll: true });
     const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, (now - start) / 1800);
-      setPct(Math.round(100 * (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2)));
-      if (t < 1) raf = requestAnimationFrame(tick);
-      else setTimeout(() => setPhase("exit"), 250);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [phase]);
+    let frame = 0;
+    let hold: ReturnType<typeof setTimeout> | undefined;
 
-  useEffect(() => {
-    if (phase !== "exit") return;
-    try { sessionStorage.setItem(KEY, "1"); } catch { /* ignore */ }
-    const t = setTimeout(() => setPhase("done"), 900);
-    return () => clearTimeout(t);
-  }, [phase]);
+    function tick(now: number) {
+      const elapsed = Math.min(1, (now - start) / INTRO_MS);
+      setProgress(Math.floor(100 * elapsed));
+      if (elapsed < 1) {
+        frame = requestAnimationFrame(tick);
+      } else {
+        hold = setTimeout(() => setPhase("leaving"), HOLD_MS);
+      }
+    }
 
-  useEffect(() => {
-    if (phase === "done" || phase === "check") return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setPhase("exit");
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setPhase("leaving");
+      if (event.key === "Tab") {
+        event.preventDefault();
+        skipButton.current?.focus();
+      }
+    }
+
+    frame = requestAnimationFrame(tick);
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(hold);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "leaving") return;
+    try {
+      sessionStorage.setItem(SESSION_KEY, "1");
+    } catch {
+      // Continue into the app even if storage is blocked.
+    }
+    const timer = setTimeout(() => setPhase("done"), FADE_MS);
+    return () => clearTimeout(timer);
   }, [phase]);
 
   if (phase === "done") return null;
-  if (phase === "check") return <div className="fixed inset-0 z-[100] bg-background" aria-hidden />;
+  if (phase === "checking") {
+    return <div aria-hidden className="fixed inset-0 z-[100] bg-background" />;
+  }
 
-  const exiting = phase === "exit";
   return (
-    <div className="fixed inset-0 z-[100] overflow-hidden" role="status" aria-live="polite" aria-label="Loading">
-      <div className="absolute inset-0 bg-burgundy-deep" style={{ transition: "opacity .35s ease .35s", opacity: exiting ? 0 : 1 }} />
-      {/* Two rounded panels sweep away on exit */}
-      <div
-        className="absolute inset-y-0 -left-[10%] w-[125%] rounded-r-[50vh] bg-oak"
-        style={exiting ? { animation: "sweep-out .85s cubic-bezier(.7,0,.2,1) .08s forwards" } : undefined}
-      />
-      <div
-        className="absolute inset-y-0 -left-[10%] w-[122%] rounded-r-[50vh] bg-burgundy"
-        style={{ transition: "opacity .4s", ...(exiting ? { animation: "sweep-out .8s cubic-bezier(.7,0,.2,1) forwards" } : {}) }}
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Loading intro"
+      className="fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden bg-burgundy-deep p-6 text-cream sm:p-12"
+      style={{
+        opacity: phase === "leaving" ? 0 : 1,
+        transition: `opacity ${FADE_MS}ms ease`,
+      }}
+    >
+      <button
+        ref={skipButton}
+        type="button"
+        onClick={() => setPhase("leaving")}
+        className="self-end rounded-full border border-cream/40 px-5 py-2 text-sm hover:bg-cream/10 focus-visible:outline-2"
       >
-        <div className="flex h-full flex-col items-center justify-center gap-8 px-6 pl-[8%]">
-          {phase === "logo" ? (
-            <DrawnWordmark className="w-[min(80vw,560px)]" />
-          ) : (
-            <div className="flex flex-col items-center gap-6 animate-page-in">
-              <TimberPile className="w-52" />
-              <div className="font-display text-7xl tabular-nums text-cream md:text-8xl">
-                {pct}
-                <span className="text-oak">%</span>
-              </div>
-              <div className="h-1 w-64 overflow-hidden rounded-full bg-cream/20">
-                <div className="h-full rounded-full bg-oak" style={{ width: `${pct}%` }} />
-              </div>
-            </div>
-          )}
+        Skip intro
+      </button>
+
+      <DrawnWordmark className="mx-auto w-[min(80vw,720px)]" />
+
+      <div>
+        <div className="mb-4 flex items-end justify-between">
+          <span className="text-sm tracking-widest">Loading</span>
+          <span
+            aria-hidden="true"
+            className="font-display text-6xl leading-none tabular-nums sm:text-8xl"
+          >
+            {progress}<span className="text-oak">%</span>
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-label="Intro progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+          className="h-px bg-cream/25"
+        >
+          <div
+            className="h-full origin-left bg-oak"
+            style={{ transform: `scaleX(${progress / 100})` }}
+          />
         </div>
       </div>
-      {!exiting ? (
-        <button
-          type="button"
-          onClick={() => setPhase("exit")}
-          className="absolute bottom-6 right-6 rounded-full border border-cream/40 px-5 py-2 text-sm font-medium text-cream transition hover:bg-cream/10"
-        >
-          Skip intro
-        </button>
-      ) : null}
     </div>
   );
 }
