@@ -2,7 +2,7 @@ type Leg = {
   id: string; destination_port: string; progress: number;
   origin_lat: number | null; origin_lng: number | null; dest_lat: number | null; dest_lng: number | null;
 };
-const proj = (lat: number, lng: number) => ({ x: ((lng + 10) / 40) * 400, y: ((65 - lat) / 18) * 240 });
+const proj = (lat: number, lng: number) => ({ x: 30 + ((lng + 80) / 100) * 300, y: 35 + ((60 - lat) / 105) * 165 });
 
 export function RouteMap({ legs, highlight }: { legs: Leg[]; highlight?: string | null }) {
   return (

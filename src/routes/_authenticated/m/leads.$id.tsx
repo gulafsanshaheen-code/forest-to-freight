@@ -106,7 +106,7 @@ function LeadPage() {
     e.preventDefault();
     const x: Record<string, string> = {};
     if (!f.title.trim()) x["title"] = "Title is required";
-    if (!(Number(f.value) >= 0)) x["value"] = "Enter £0 or more";
+    if (!(Number(f.value) >= 0)) x["value"] = "Enter EUR 0 or more";
     const p = Number(f.probability); if (!Number.isInteger(p) || p < 0 || p > 100) x["probability"] = "0 to 100";
     if (!(Number(f.volume_m3) >= 0)) x["volume_m3"] = "Enter 0 or more";
     setErr(x);
@@ -142,7 +142,7 @@ function LeadPage() {
             <Field label="Owner" id="l-owner">{sel("owner_id", people.map((p) => [p.id, p.full_name]), "Unassigned", "l-owner")}</Field>
             <Field label="Species" id="l-sp">{sel("species", SPECIES_LIST(products).map((s) => [s, s]), "Choose", "l-sp")}</Field>
             <Field label="Volume (m³)" id="l-vol" error={err["volume_m3"]}><Input id="l-vol" type="number" min={0} step="0.1" value={f.volume_m3} disabled={!editable} onChange={(e) => set("volume_m3")(e.target.value)} /></Field>
-            <Field label="Value (£)" id="l-val" error={err["value"]}><Input id="l-val" type="number" min={0} value={f.value} disabled={!editable} onChange={(e) => set("value")(e.target.value)} /></Field>
+            <Field label="Value (EUR)" id="l-val" error={err["value"]}><Input id="l-val" type="number" min={0} value={f.value} disabled={!editable} onChange={(e) => set("value")(e.target.value)} /></Field>
             <Field label="Probability (%)" id="l-prob" error={err["probability"]}><Input id="l-prob" type="number" min={0} max={100} value={f.probability} disabled={!editable} onChange={(e) => set("probability")(e.target.value)} /></Field>
             <Field label="Expected close" id="l-close"><Input id="l-close" type="date" value={f.expected_close} disabled={!editable} onChange={(e) => set("expected_close")(e.target.value)} /></Field>
             <div className="sm:col-span-2"><Field label="Notes" id="l-notes"><Textarea id="l-notes" rows={3} maxLength={2000} value={f.notes} disabled={!editable} onChange={(e) => set("notes")(e.target.value)} /></Field></div>

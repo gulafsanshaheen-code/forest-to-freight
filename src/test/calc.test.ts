@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ageBucket, allocateLanded, invoiceAmounts, linesTotal, marginEstimate, matchBankLine, parseCsv, progressByDates, shipmentProfit, toCsv, volumeFromDims } from "@/lib/calc";
+import { ageBucket, allocateLanded, invoiceAmounts, linesTotal, marginEstimate, matchBankLine, parseCsv, progressByDates, shipmentProfit, toCsv, volumeFromDims,containerCapacity,paymentSchedule,creditCheck,containerMargin,convert } from "@/lib/calc";
 
 describe("volume helper", () => {
   it("m³ from length × width × thickness × pieces, plus cubic feet", () => {
@@ -8,17 +8,33 @@ describe("volume helper", () => {
 });
 describe("quote totals and margin", () => {
   it("converts each line into the quote currency", () => {
-    expect(linesTotal([{ volume_m3: 10, unit_price: 100, currency: "GBP" }, { volume_m3: 10, unit_price: 100, currency: "EUR" }], "GBP")).toBeCloseTo(1850);
+    expect(linesTotal([{ volume_m3: 10, unit_price: 100, currency: "USD" }, { volume_m3: 10, unit_price: 100, currency: "EUR" }], "EUR")).toBeCloseTo(1920);
   });
   it("margin vs average lot cost", () => {
-    const r = marginEstimate([{ species: "Spruce", volume_m3: 10, unit_price: 300, currency: "GBP" }], { spruce: 200 });
+    const r = marginEstimate([{ species: "Radiata pine", volume_m3: 10, unit_price: 300, currency: "EUR" }], { 'radiata pine': 200 });
     expect(r.margin).toBe(1000);
     expect(r.pct).toBeCloseTo(33.33, 1);
   });
 });
 describe("VAT", () => {
-  it("UK sales carry 20% VAT", () => expect(invoiceAmounts(1000, "United Kingdom")).toMatchObject({ rate: 20, vat: 200, gross: 1200 }));
-  it("exports are zero-rated", () => expect(invoiceAmounts(1000, "Ireland")).toMatchObject({ rate: 0, vat: 0, gross: 1000 }));
+  it("German domestic demo invoices use 19% VAT", () => expect(invoiceAmounts(1000, "Germany")).toMatchObject({ rate: 19, vat: 190, gross: 1190 }));
+  it("cross-border treatment starts at zero pending accounts review", () => expect(invoiceAmounts(1000, "Netherlands")).toMatchObject({ rate: 0, vat: 0, gross: 1000 }));
+});
+describe('40ft High-Cube container',()=>{
+ it('calculates packs times pieces and remaining geometric capacity',()=>expect(containerCapacity([{length_mm:4000,width_mm:100,thickness_mm:50,packs:20,pieces_per_pack:100}])).toEqual({volume:40,remaining:36.3,exceeded:false}));
+ it('blocks an over-capacity load',()=>expect(containerCapacity([{length_mm:4000,width_mm:100,thickness_mm:50,packs:40,pieces_per_pack:100}])).toEqual({volume:80,remaining:0,exceeded:true}));
+});
+describe('40/60 invoicing',()=>{
+ it('creates 40% down payment and 60% final',()=>expect(paymentSchedule(25000)).toEqual({down:10000,final:15000}));
+ it('rounding preserves every cent',()=>{const s=paymentSchedule(100.01);expect(s).toEqual({down:40,final:60.01});expect(Math.round((s.down+s.final)*100)).toBe(10001)});
+});
+describe('trade credit blocking',()=>{
+ it('allows an order at the credit limit',()=>expect(creditCheck(50000,30000,20000)).toEqual({allowed:true,remaining:0}));
+ it('blocks any order above available insured credit',()=>expect(creditCheck(50000,30000,20000.01).allowed).toBe(false));
+});
+describe('USD/EUR controlling',()=>{
+ it('converts dollars to euros with the explicit demo rate',()=>expect(convert(10000,'USD','EUR')).toBe(9200));
+ it('subtracts converted purchase and landed costs exactly',()=>expect(containerMargin(30000,20000,[{amount:2000,currency:'USD'},{amount:1260,currency:'EUR'}],0.92)).toEqual({purchaseEur:18400,landedEur:3100,profit:8500,pct:8500/30000*100}));
 });
 describe("landed cost allocation", () => {
   const lots = [{ id: "a", volume_m3: 30, weight_kg: 100, unit_cost: 100 }, { id: "b", volume_m3: 10, weight_kg: 300, unit_cost: 300 }];

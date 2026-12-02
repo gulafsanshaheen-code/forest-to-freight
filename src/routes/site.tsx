@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { LogoMark } from "@/components/brand/illustrations";
 import { openCookieSettings } from "@/components/cookie-banner";
+import { TrustSignals } from '@/components/site/trust-signals';
 import { APP } from "@/config/app";
 
 export const Route = createFileRoute("/site")({ component: SiteLayout });
@@ -18,12 +19,13 @@ function SiteLayout() {
             {NAV.map((n) => <li key={n.to}><Link to={n.to} activeOptions={{ exact: "exact" in n }} className="whitespace-nowrap text-cream/75 hover:text-cream" activeProps={{ className: "text-oak font-semibold" }}>{n.label}</Link></li>)}
           </ul>
           <div className="ml-auto flex gap-2">
-            <Button asChild size="sm" className="rounded-full bg-oak text-burgundy-deep hover:bg-oak/90"><Link to="/site/contact">Request a quote</Link></Button>
+            <Button asChild size="sm" className="rounded-full bg-oak text-burgundy-deep hover:bg-oak/90"><Link to="/b2b">B2B access</Link></Button>
             <Button asChild size="sm" variant="ghost" className="rounded-full text-cream hover:bg-cream/10 hover:text-cream"><Link to="/auth">Staff sign in</Link></Button>
           </div>
         </nav>
       </header>
       <main id="main"><Outlet /></main>
+      <TrustSignals/>
       <footer className="border-t">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground">
           <p>© {new Date().getFullYear()} {APP.name}. Demo site with placeholder content.</p>

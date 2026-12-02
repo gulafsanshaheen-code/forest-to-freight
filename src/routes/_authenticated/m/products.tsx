@@ -25,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/m/products")({
 const FIELDS: FieldSpec[] = [
   { key: "sku", label: "SKU", required: true, max: 40 }, { key: "species", label: "Species", required: true, max: 80 }, { key: "grade", label: "Grade", required: true, max: 60 },
   { key: "form", label: "Form", type: "select", options: FORMS, required: true }, { key: "treatment", label: "Treatment", required: true, max: 80 }, { key: "dimensions", label: "Dimensions", required: true, max: 80 },
-  { key: "origin", label: "Origin", required: true, max: 60 }, { key: "unit", label: "Unit", required: true, max: 20 }, { key: "list_price", label: "List price (£ per unit)", type: "number", required: true },
+  { key: "origin", label: "Origin", required: true, max: 60 }, { key: "unit", label: "Unit", required: true, max: 20 }, { key: "list_price", label: "List price (EUR per unit)", type: "number", required: true },
   { key: "description", label: "Public description", type: "textarea", max: 1000, wide: true },
 ];
 
@@ -47,7 +47,7 @@ function ProductsPage() {
   });
   return (
     <div className="space-y-6">
-      <PageHeader icon={Trees} title="Products" subtitle="The public website shows these without prices." action={editable ? <AddButton label="New product" onClick={() => setEdit({ form: "Sawn", unit: "m³", treatment: "Untreated" })} /> : null} />
+      <PageHeader icon={Trees} title="Products" subtitle="The public website shows these without prices." action={editable ? <AddButton label="New product" onClick={() => setEdit({ form: "Sawn", unit: "m³", treatment: "Untreated", origin: "Chile" })} /> : null} />
       <DataTable filename="products" rows={data} onRow={editable ? (p) => setEdit(Object.fromEntries(Object.entries(p).map(([k, x]) => [k, x == null ? "" : String(x)]))) : undefined} cols={[
         { key: "sku", label: "SKU", className: "font-mono" }, { key: "species", label: "Species" }, { key: "grade", label: "Grade" }, { key: "form", label: "Form" },
         { key: "dimensions", label: "Dimensions" }, { key: "origin", label: "Origin" }, { key: "list_price", label: "List price", render: (p) => `${money(Number(p.list_price))} / ${p.unit}` },

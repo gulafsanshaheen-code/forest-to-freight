@@ -162,13 +162,13 @@ function QuoteBuilder() {
           <Panel title="Totals and margin">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between"><dt>Total ({h.currency})</dt><dd className="text-xl font-bold tabular-nums">{money(total, h.currency, 2)}</dd></div>
-              <div className="flex justify-between text-muted-foreground"><dt>In GBP</dt><dd className="tabular-nums">{money(toGbp(total, h.currency))}</dd></div>
+              <div className="flex justify-between text-muted-foreground"><dt>In EUR</dt><dd className="tabular-nums">{money(toGbp(total, h.currency))}</dd></div>
               <div className="flex justify-between text-muted-foreground"><dt>Volume</dt><dd>{m3(num.reduce((s, l) => s + l.volume_m3, 0))}</dd></div>
               <div className="flex justify-between"><dt>Est. cost (avg lot cost)</dt><dd className="tabular-nums">{money(margin.cost)}</dd></div>
               <div className="flex justify-between"><dt>Est. margin</dt><dd className={`font-semibold tabular-nums ${margin.margin < 0 ? "text-destructive" : ""}`}>{money(margin.margin)} · {margin.pct.toFixed(1)}%</dd></div>
             </dl>
             <div className="mt-3"><Bar value={Math.max(0, margin.pct)} max={50} label={`Margin ${margin.pct.toFixed(1)}%`} /></div>
-            <p className="mt-2 text-xs text-muted-foreground">Cost uses the average purchase cost per m³ of lots in stock for each species. {company?.country === "United Kingdom" ? "UK customer: 20% VAT is added on the invoice." : "Export: zero-rated on the invoice."}</p>
+            <p className="mt-2 text-xs text-muted-foreground">Margin estimate uses average EUR purchase cost per m³ from container lots. {company?.country === "Germany" ? "Demo German domestic VAT: 19%." : "Cross-border tax treatment requires accounts review."}</p>
           </Panel>
           <Panel title="Volume helper">
             <div className="grid grid-cols-2 gap-3">

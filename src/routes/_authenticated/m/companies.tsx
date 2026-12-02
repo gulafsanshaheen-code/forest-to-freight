@@ -11,6 +11,7 @@ import { money } from "@/lib/calc";
 import { canWrite } from "@/config/modules";
 import { useSession } from "@/hooks/use-session";
 import { pageHead } from "@/lib/head";
+import {CorrespondenceLink} from "@/components/erp/correspondence-link";
 
 const fullCompaniesQuery = queryOptions({
   queryKey: ["companies-full"],
@@ -29,7 +30,7 @@ const KINDS = ["customer", "supplier", "both", "haulier"] as const;
 const FIELDS: FieldSpec[] = [
   { key: "name", label: "Name", required: true, max: 140, wide: true }, { key: "kind", label: "Type", type: "select", options: KINDS, required: true },
   { key: "country", label: "Country", required: true, max: 60 }, { key: "city", label: "City", max: 80 }, { key: "vat_number", label: "VAT number", max: 30 },
-  { key: "credit_limit", label: "Credit limit (£)", type: "number" }, { key: "payment_terms_days", label: "Payment terms (days)", type: "number" },
+  { key: "credit_limit", label: "Credit terms reference (EUR)", type: "number" }, { key: "payment_terms_days", label: "Payment terms (days)", type: "number" },
 ];
 
 function CompaniesPage() {
@@ -53,13 +54,16 @@ function CompaniesPage() {
   });
   return (
     <div className="space-y-6">
-      <PageHeader icon={Building2} title="Companies" subtitle={`${data.length} customers, suppliers and hauliers`} action={editable ? <AddButton label="New company" onClick={() => setEdit({ kind: "customer", country: "United Kingdom", credit_limit: "0", payment_terms_days: "30" })} /> : null} />
+      <PageHeader icon={Building2} title="Companies" subtitle={`${data.length} customers, suppliers and hauliers`} action={editable ? <AddButton label="New company" onClick={() => setEdit({ kind: "customer", country: "Germany", credit_limit: "0", payment_terms_days: "30" })} /> : null} />
       <DataTable filename="companies" rows={data} onRow={editable ? (c) => setEdit(Object.fromEntries(Object.entries(c).map(([k, x]) => [k, x == null ? "" : String(x)]))) : undefined} cols={[
         { key: "name", label: "Name" }, { key: "kind", label: "Type", render: (c) => <StatusBadge status="muted" label={c.kind} /> },
         { key: "country", label: "Country" }, { key: "city", label: "City" }, { key: "vat_number", label: "VAT" },
-        { key: "credit_limit", label: "Credit limit", render: (c) => money(Number(c.credit_limit)) }, { key: "payment_terms_days", label: "Terms (days)" },
+        { key:'trade_credit_limit',label:'Insured credit limit EUR',render:c=>money(Number(c.trade_credit_limit),'EUR',2) },
+        { key:'credit_insurer',label:'Credit insurer' },
+        { key: "credit_limit", label: "Credit terms reference", render: (c) => money(Number(c.credit_limit)) }, { key: "payment_terms_days", label: "Terms (days)" },
+        {key:"messages",label:"",csv:()=>"",render:c=><div onClick={e=>e.stopPropagation()}><CorrespondenceLink {...(c.kind==="supplier"?{supplier:c.id}:{company:c.id})}/></div>},
       ]} />
-      <RecordDialog title={edit?.["id"] ? "Edit company" : "New company"} fields={FIELDS} value={edit} onClose={() => setEdit(null)} onSave={(v) => save.mutate(v)} saving={save.isPending} onDelete={edit?.["id"] ? () => del.mutate(edit["id"]!) : undefined} />
+      <RecordDialog title={edit?.["id"] ? "Edit company" : "New company"} fields={FIELDS} value={edit} onClose={() => setEdit(null)} onSave={(v) => save.mutate(v)} saving={save.isPending} onDelete={edit?.["id"] ? () => del.mutate(edit["id"] ?? "") : undefined} />
     </div>
   );
 }

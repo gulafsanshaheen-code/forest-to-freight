@@ -71,8 +71,8 @@ function BankPage() {
   const sample = () => {
     const inv = openInv.slice(0, 3);
     downloadCsv("dummy-bank-lines", [
-      ...inv.map((i, n) => ({ date: new Date(Date.now() - n * 86400000).toISOString().slice(0, 10), description: `FASTER PAYMENT RECEIVED`, reference: i.number, amount: i.balance })),
-      { date: new Date().toISOString().slice(0, 10), description: "CARD FEES", reference: "", amount: -12.5 },
+      ...inv.map((i, n) => ({ date: new Date(Date.now() - n * 86400000).toISOString().slice(0, 10), description: `SEPA CUSTOMER TRANSFER`, reference: i.number, amount: i.balance })),
+      { date: new Date().toISOString().slice(0, 10), description: "BANK CHARGES", reference: "", amount: -12.5 },
     ], ["date", "description", "reference", "amount"]);
   };
 
@@ -90,7 +90,7 @@ function BankPage() {
           <DataTable filename="bank-lines" rows={lines} cols={[
             { key: "booked_at", label: "Date", render: (l) => fmtDate(l.booked_at) },
             { key: "description", label: "Description" }, { key: "reference", label: "Reference" },
-            { key: "amount", label: "Amount", csv: (l) => l.amount, render: (l) => <span className={Number(l.amount) < 0 ? "text-destructive" : ""}>{money(Number(l.amount), "GBP", 2)}</span> },
+            { key: "amount", label: "Amount", csv: (l) => l.amount, render: (l) => <span className={Number(l.amount) < 0 ? "text-destructive" : ""}>{money(Number(l.amount), "EUR", 2)}</span> },
             { key: "match", label: "Match", csv: (l) => l.invoices?.number ?? matchBankLine({ amount: Number(l.amount), reference: l.reference, description: l.description }, openInv)?.invoice.number ?? "", render: (l) => {
               if (l.invoices) return <StatusBadge status="matched" label={`Matched ${l.invoices.number}`} />;
               const m = Number(l.amount) > 0 ? matchBankLine({ amount: Number(l.amount), reference: l.reference, description: l.description }, openInv) : null;
@@ -105,7 +105,7 @@ function BankPage() {
             { key: "invoice", label: "Invoice", csv: (p) => p.invoices?.number },
             { key: "customer", label: "Customer", csv: (p) => p.invoices?.companies?.name },
             { key: "method", label: "Method" },
-            { key: "amount", label: "Amount", csv: (p) => p.amount, render: (p) => money(Number(p.amount), p.invoices?.currency ?? "GBP", 2) },
+            { key: "amount", label: "Amount", csv: (p) => p.amount, render: (p) => money(Number(p.amount), p.invoices?.currency ?? "EUR", 2) },
           ]} />
         </TabsContent>
       </Tabs>

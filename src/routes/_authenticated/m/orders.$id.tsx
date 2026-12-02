@@ -19,6 +19,7 @@ import { APP } from "@/config/app";
 import { SELLER } from "@/config/trade";
 import { useSession } from "@/hooks/use-session";
 import { pageHead } from "@/lib/head";
+import {CorrespondenceLink} from "@/components/erp/correspondence-link";
 
 const STATUSES = ["confirmed", "picking", "dispatched", "delivered"] as const;
 const orderQuery = (id: string) => queryOptions({
@@ -78,7 +79,7 @@ function OrderPage() {
         const rows = ls.map((l) => ({ l, vol: Number(l.volume_m3) - Number(l.allocated_m3), price: Number(po[l.id]?.price) || 0 }));
         const total = rows.reduce((s, r) => s + r.vol * r.price, 0);
         const number = docNumber("PO");
-        const { data: p, error } = await supabase.from("purchase_orders").insert({ number, supplier_id: supplier, status: "draft", currency: "EUR", total, sales_order_id: id }).select("id").single();
+        const { data: p, error } = await supabase.from("purchase_orders").insert({ number, supplier_id: supplier, status: "draft", currency: "USD", total, sales_order_id: id }).select("id").single();
         if (error) throw error;
         const ins = await supabase.from("purchase_order_lines").insert(rows.map((r) => ({ purchase_order_id: p.id, sales_order_line_id: r.l.id, species: r.l.species, grade: r.l.grade, form: r.l.form, volume_m3: Math.round(r.vol * 1000) / 1000, unit_price: r.price })));
         if (ins.error) throw ins.error;
@@ -109,6 +110,7 @@ function OrderPage() {
   return (
     <div className="space-y-6">
       <Link to="/m/orders" className="no-print inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Sales orders</Link>
+      <CorrespondenceLink company={o.company_id} order={id}/>
       <div className="no-print grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <h1 className="flex flex-wrap items-center gap-3 text-3xl font-semibold"><span className="font-mono">{o.number}</span><StatusBadge status={o.status} /></h1>
@@ -124,7 +126,7 @@ function OrderPage() {
         <Panel title="Lines and stock allocation" action={
           <div className="flex flex-wrap gap-2">
             {short.length && canWrite(roles, "purchase_orders") ? <Button size="sm" className="rounded-full" onClick={() => setPoOpen(true)}><ClipboardList />Create POs for shortfall</Button> : null}
-            {canWrite(roles, "invoices") ? <Button size="sm" variant="outline" className="rounded-full" onClick={() => setInvOpen(true)}><Receipt />Create invoice</Button> : null}
+            {canWrite(roles, "invoices") ? <><Button size="sm" variant="outline" className="rounded-full" onClick={() => setInvOpen(true)}><Receipt />Create invoice</Button><Button size="sm" variant="outline" onClick={async()=>{const r=await supabase.rpc('create_payment_schedule',{_order_id:id});if(r.error)toast.error(r.error.message);else{toast.success('40/60 invoices created');refresh()}}}>40/60 schedule</Button><Button asChild variant="outline" size="sm"><Link to="/m/invoices">Manage invoices</Link></Button></> : null}
           </div>
         }>
           <ul className="space-y-3">
@@ -168,7 +170,7 @@ function OrderPage() {
                 <table className="w-full border-collapse">
                   <thead><tr className="border-y border-neutral-300 text-left text-xs uppercase text-neutral-600"><th className="py-2">Product</th><th>Lot</th>{kind === "packing" ? <><th>Dimensions</th><th className="text-right">Pieces</th></> : <th>Pick from</th>}<th className="text-right">Volume</th></tr></thead>
                   <tbody>{docLines.map((r) => (
-                    <tr key={r.key} className="border-b border-neutral-200"><td className="py-2">{r.species} {r.grade} · {r.form}</td><td className="font-mono">{r.lot}</td>{kind === "packing" ? <><td>{r.dims}</td><td className="text-right">{r.pieces || "—"}</td></> : <td>{r.where}</td>}<td className="text-right tabular-nums">{m3(r.vol)}</td></tr>
+                    <tr key={r.key} className="border-b border-neutral-200"><td className="py-2">{r.species} {r.grade} · {r.form}</td><td className="font-mono">{r.lot}</td>{kind === "packing" ? <><td>{r.dims}</td><td className="text-right">{r.pieces || "—"}</td></> : <td>{"Direct customer delivery"}</td>}<td className="text-right tabular-nums">{m3(r.vol)}</td></tr>
                   ))}</tbody>
                   <tfoot><tr><td colSpan={kind === "packing" ? 4 : 3} className="pt-3 text-right font-semibold">Total</td><td className="pt-3 text-right font-bold">{m3(docLines.reduce((s, r) => s + r.vol, 0))}</td></tr></tfoot>
                 </table>
@@ -182,12 +184,12 @@ function OrderPage() {
       <Dialog open={poOpen} onOpenChange={setPoOpen}>
         <DialogContent className="rounded-3xl sm:max-w-2xl">
           <DialogHeader><DialogTitle>Create purchase orders for the shortfall</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">One draft PO is created per supplier, in EUR.</p>
+          <p className="text-sm text-muted-foreground">One draft PO is created per Chilean supplier, in USD.</p>
           <div className="space-y-3">{short.map((l) => (
             <div key={l.id} className="grid gap-2 rounded-2xl border p-3 sm:grid-cols-[minmax(0,1fr)_12rem_7rem]">
               <p className="text-sm"><strong>{l.species} {l.grade}</strong><br />{m3(Number(l.volume_m3) - Number(l.allocated_m3))} short</p>
               <Select value={po[l.id]?.supplier ?? ""} onValueChange={(v) => setPo({ ...po, [l.id]: { supplier: v, price: po[l.id]?.price ?? "" } })}><SelectTrigger aria-label={`Supplier for ${l.species}`}><SelectValue placeholder="Supplier" /></SelectTrigger><SelectContent>{suppliers.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent></Select>
-              <Input aria-label={`EUR price per m³ for ${l.species}`} type="number" min={0} placeholder="€/m³" value={po[l.id]?.price ?? ""} onChange={(e) => setPo({ ...po, [l.id]: { supplier: po[l.id]?.supplier ?? "", price: e.target.value } })} />
+              <Input aria-label={`USD price per m³ for ${l.species}`} type="number" min={0} placeholder="$/m³" value={po[l.id]?.price ?? ""} onChange={(e) => setPo({ ...po, [l.id]: { supplier: po[l.id]?.supplier ?? "", price: e.target.value } })} />
             </div>
           ))}</div>
           <DialogFooter><Button variant="outline" onClick={() => setPoOpen(false)}>Cancel</Button><Button onClick={() => makePos.mutate()} disabled={makePos.isPending}>Create POs</Button></DialogFooter>
@@ -200,7 +202,7 @@ function OrderPage() {
           <Field label="Invoice currency" id="inv-cur"><Select value={invCur} onValueChange={setInvCur}><SelectTrigger id="inv-cur"><SelectValue /></SelectTrigger><SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select></Field>
           <dl className="space-y-1 text-sm">
             <div className="flex justify-between"><dt>Net</dt><dd>{money(inv.net, invCur, 2)}</dd></div>
-            <div className="flex justify-between"><dt>VAT {inv.rate}% {inv.rate === 0 ? "(zero-rated export)" : "(UK sale)"}</dt><dd>{money(inv.vat, invCur, 2)}</dd></div>
+            <div className="flex justify-between"><dt>VAT {inv.rate}% {inv.rate === 0 ? "(zero-rated export)" : "(German domestic sale)"}</dt><dd>{money(inv.vat, invCur, 2)}</dd></div>
             <div className="flex justify-between font-bold"><dt>Total</dt><dd>{money(inv.gross, invCur, 2)}</dd></div>
             <div className="flex justify-between text-muted-foreground"><dt>Due</dt><dd>{terms} days</dd></div>
           </dl>

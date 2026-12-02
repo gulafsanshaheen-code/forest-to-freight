@@ -123,7 +123,7 @@ function PipelinePage() {
     if (!form.title.trim()) errs.title = "Title is required";
     if (!form.company_id) errs.company_id = "Choose a company";
     const v = Number(form.value);
-    if (!Number.isFinite(v) || v < 0) errs.value = "Enter a value of £0 or more";
+    if (!Number.isFinite(v) || v < 0) errs.value = "Enter a value of EUR 0 or more";
     const p = Number(form.probability);
     if (!Number.isInteger(p) || p < 0 || p > 100) errs.probability = "Whole number from 0 to 100";
     setErrors(errs);
@@ -246,7 +246,7 @@ function PipelinePage() {
                   </Select>
                 </Field>
                 <Field label="Volume (m³)" id="d-vol"><Input id="d-vol" type="number" min={0} step="0.1" value={form.volume_m3} onChange={(e) => setForm({ ...form, volume_m3: e.target.value })} /></Field>
-                <Field label="Value (£)" id="d-value" error={errors.value}><Input id="d-value" type="number" min={0} step="100" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} /></Field>
+                <Field label="Value (EUR)" id="d-value" error={errors.value}><Input id="d-value" type="number" min={0} step="100" value={form.value} onChange={(e) => setForm({ ...form, value: e.target.value })} /></Field>
                 <Field label="Probability (%)" id="d-prob" error={errors.probability}><Input id="d-prob" type="number" min={0} max={100} value={form.probability} onChange={(e) => setForm({ ...form, probability: e.target.value })} /></Field>
               </div>
               <DialogFooter className="gap-2 sm:justify-between">

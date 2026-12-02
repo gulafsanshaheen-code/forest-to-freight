@@ -28,8 +28,8 @@ export async function ensureDemoAccount(role: AppRole) {
   if (!count) {
     await supabaseAdmin.from("notifications").insert([
       { user_id: userId, title: `Welcome, ${demo.name.split(" ")[0]}`, body: `You're signed in with the ${role} role.` },
-      { user_id: userId, title: "MV Baltic Fern arriving Tilbury", body: "SHP-RIX-TIL-0412 is 72% through its voyage.", link: "/dashboard" },
-      { user_id: userId, title: "Invoice INV-2026-1022 overdue", body: "Thamesmead Joinery — £17,400 is 17 days late." },
+      { user_id: userId, title: "MV Pacific Hanse arriving Hamburg", body: "Chile–Hamburg container programme is progressing.", link: "/dashboard" },
+      { user_id: userId, title: "Invoice INV-2026-1022 overdue", body: "Elbe Fensterbau — EUR 17,400 is 17 days late." },
     ]);
   }
   return { email: demo.email };

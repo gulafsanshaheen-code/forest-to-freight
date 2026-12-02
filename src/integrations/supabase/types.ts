@@ -14,6 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
+      accounting_exports: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accounting_exports_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_exports_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_exports_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "accounting_exports_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       activities: {
         Row: {
           company_id: string | null
@@ -97,6 +172,156 @@ export type Database = {
         }
         Relationships: []
       }
+      bank_connections: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_connections_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_connections_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_connections_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_connections_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      bank_guarantees: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bank_guarantees_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_guarantees_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_guarantees_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bank_guarantees_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       bank_lines: {
         Row: {
           amount: number
@@ -142,6 +367,57 @@ export type Database = {
             columns: ["payment_id"]
             isOneToOne: false
             referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      buyer_accounts: {
+        Row: {
+          company_id: string | null
+          company_name: string
+          contact_name: string
+          created_at: string
+          delivery_address: string
+          id: string
+          user_id: string
+          vat_id: string
+          verification_note: string | null
+          verification_status: string
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id?: string | null
+          company_name: string
+          contact_name: string
+          created_at?: string
+          delivery_address?: string
+          id?: string
+          user_id: string
+          vat_id: string
+          verification_note?: string | null
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Update: {
+          company_id?: string | null
+          company_name?: string
+          contact_name?: string
+          created_at?: string
+          delivery_address?: string
+          id?: string
+          user_id?: string
+          vat_id?: string
+          verification_note?: string | null
+          verification_status?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "buyer_accounts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -196,12 +472,15 @@ export type Database = {
           city: string | null
           country: string
           created_at: string
+          credit_insurer: string | null
           credit_limit: number
+          credit_status: string
           id: string
           kind: Database["public"]["Enums"]["company_kind"]
           name: string
           owner_id: string | null
           payment_terms_days: number
+          trade_credit_limit: number
           vat_number: string | null
         }
         ComputedFields: never
@@ -209,24 +488,30 @@ export type Database = {
           city?: string | null
           country?: string
           created_at?: string
+          credit_insurer?: string | null
           credit_limit?: number
+          credit_status?: string
           id?: string
           kind?: Database["public"]["Enums"]["company_kind"]
           name: string
           owner_id?: string | null
           payment_terms_days?: number
+          trade_credit_limit?: number
           vat_number?: string | null
         }
         Update: {
           city?: string | null
           country?: string
           created_at?: string
+          credit_insurer?: string | null
           credit_limit?: number
+          credit_status?: string
           id?: string
           kind?: Database["public"]["Enums"]["company_kind"]
           name?: string
           owner_id?: string | null
           payment_terms_days?: number
+          trade_credit_limit?: number
           vat_number?: string | null
         }
         Relationships: []
@@ -348,6 +633,233 @@ export type Database = {
           },
         ]
       }
+      container_requests: {
+        Row: {
+          amount: number
+          company_id: string
+          created_at: string
+          currency: string
+          delivery_address: string
+          id: string
+          incoterm: string
+          lines: NonNullable<Json>
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          signed_name: string
+          status: string
+          user_id: string
+          volume_m3: number
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          company_id: string
+          created_at?: string
+          currency?: string
+          delivery_address?: string
+          id?: string
+          incoterm: string
+          lines: NonNullable<Json>
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          signed_name: string
+          status?: string
+          user_id: string
+          volume_m3: number
+        }
+        Update: {
+          amount?: number
+          company_id?: string
+          created_at?: string
+          currency?: string
+          delivery_address?: string
+          id?: string
+          incoterm?: string
+          lines?: NonNullable<Json>
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          signed_name?: string
+          status?: string
+          user_id?: string
+          volume_m3?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "container_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "container_requests_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "container_requests_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      correspondence: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "correspondence_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "correspondence_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "correspondence_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "correspondence_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customs_cases: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id: string
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customs_cases_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customs_cases_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customs_cases_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: true
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customs_cases_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       deals: {
         Row: {
           company_id: string
@@ -463,6 +975,316 @@ export type Database = {
           },
         ]
       }
+      eudr_dossiers: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id: string
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eudr_dossiers_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eudr_dossiers_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eudr_dossiers_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: true
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eudr_dossiers_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      insurance_policies: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "insurance_policies_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "insurance_policies_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "insurance_policies_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "insurance_policies_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_connections: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_connections_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_connections_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_connections_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_connections_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_jobs: {
+        Row: {
+          amount: number
+          company_id: string | null
+          connection_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          connection_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_jobs_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_jobs_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_jobs_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_jobs_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_jobs_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inventory_lots: {
         Row: {
           allocated_m3: number
@@ -548,14 +1370,21 @@ export type Database = {
       invoices: {
         Row: {
           amount: number
+          collection_status: string
           company_id: string
           created_at: string
           currency: string
+          document_type: string
           due_date: string | null
+          export_format: string
+          export_status: string
           id: string
           issued_at: string
           number: string
+          reference_invoice_id: string | null
+          reminder_count: number
           sales_order_id: string | null
+          shipment_id: string | null
           status: string
           vat: number
           vat_rate: number
@@ -563,28 +1392,42 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount?: number
+          collection_status?: string
           company_id: string
           created_at?: string
           currency?: string
+          document_type?: string
           due_date?: string | null
+          export_format?: string
+          export_status?: string
           id?: string
           issued_at?: string
           number: string
+          reference_invoice_id?: string | null
+          reminder_count?: number
           sales_order_id?: string | null
+          shipment_id?: string | null
           status?: string
           vat?: number
           vat_rate?: number
         }
         Update: {
           amount?: number
+          collection_status?: string
           company_id?: string
           created_at?: string
           currency?: string
+          document_type?: string
           due_date?: string | null
+          export_format?: string
+          export_status?: string
           id?: string
           issued_at?: string
           number?: string
+          reference_invoice_id?: string | null
+          reminder_count?: number
           sales_order_id?: string | null
+          shipment_id?: string | null
           status?: string
           vat?: number
           vat_rate?: number
@@ -598,10 +1441,99 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "invoices_reference_invoice_id_fkey"
+            columns: ["reference_invoice_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "invoices_sales_order_id_fkey"
             columns: ["sales_order_id"]
             isOneToOne: false
             referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      letters_of_credit: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "letters_of_credit_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "letters_of_credit_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "letters_of_credit_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "letters_of_credit_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
             referencedColumns: ["id"]
           },
         ]
@@ -1200,12 +2132,58 @@ export type Database = {
           },
         ]
       }
+      shared_container_documents: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          name: string
+          note: string | null
+          shipment_id: string
+          status: string
+          storage_path: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          name: string
+          note?: string | null
+          shipment_id: string
+          status?: string
+          storage_path?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          name?: string
+          note?: string | null
+          shipment_id?: string
+          status?: string
+          storage_path?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shared_container_documents_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shipment_costs: {
         Row: {
           amount: number
           created_at: string
           currency: string
           description: string | null
+          fx_to_eur: number
           fx_to_gbp: number
           id: string
           kind: string
@@ -1217,6 +2195,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
+          fx_to_eur?: number
           fx_to_gbp?: number
           id?: string
           kind: string
@@ -1227,6 +2206,7 @@ export type Database = {
           created_at?: string
           currency?: string
           description?: string | null
+          fx_to_eur?: number
           fx_to_gbp?: number
           id?: string
           kind?: string
@@ -1321,9 +2301,12 @@ export type Database = {
         Row: {
           allocation_basis: string
           bill_of_lading: string | null
+          container_capacity_m3: number
           container_no: string | null
           containers: number
           created_at: string
+          customer_id: string | null
+          delivery_address: string | null
           dest_lat: number | null
           dest_lng: number | null
           destination_port: string
@@ -1339,17 +2322,22 @@ export type Database = {
           ready_override_reason: string | null
           ready_to_ship: boolean
           reference: string
+          sales_order_id: string | null
           seal_no: string | null
           status: string
+          usd_eur_rate: number
           vessel: string | null
         }
         ComputedFields: never
         Insert: {
           allocation_basis?: string
           bill_of_lading?: string | null
+          container_capacity_m3?: number
           container_no?: string | null
           containers?: number
           created_at?: string
+          customer_id?: string | null
+          delivery_address?: string | null
           dest_lat?: number | null
           dest_lng?: number | null
           destination_port: string
@@ -1365,16 +2353,21 @@ export type Database = {
           ready_override_reason?: string | null
           ready_to_ship?: boolean
           reference: string
+          sales_order_id?: string | null
           seal_no?: string | null
           status?: string
+          usd_eur_rate?: number
           vessel?: string | null
         }
         Update: {
           allocation_basis?: string
           bill_of_lading?: string | null
+          container_capacity_m3?: number
           container_no?: string | null
           containers?: number
           created_at?: string
+          customer_id?: string | null
+          delivery_address?: string | null
           dest_lat?: number | null
           dest_lng?: number | null
           destination_port?: string
@@ -1390,16 +2383,32 @@ export type Database = {
           ready_override_reason?: string | null
           ready_to_ship?: boolean
           reference?: string
+          sales_order_id?: string | null
           seal_no?: string | null
           status?: string
+          usd_eur_rate?: number
           vessel?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "shipments_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "shipments_purchase_order_id_fkey"
             columns: ["purchase_order_id"]
             isOneToOne: false
             referencedRelation: "purchase_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "shipments_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
             referencedColumns: ["id"]
           },
         ]
@@ -1416,6 +2425,7 @@ export type Database = {
           purchase_order_id: string | null
           status: string
           supplier_id: string
+          tax_treatment: string
         }
         ComputedFields: never
         Insert: {
@@ -1429,6 +2439,7 @@ export type Database = {
           purchase_order_id?: string | null
           status?: string
           supplier_id: string
+          tax_treatment?: string
         }
         Update: {
           amount?: number
@@ -1441,6 +2452,7 @@ export type Database = {
           purchase_order_id?: string | null
           status?: string
           supplier_id?: string
+          tax_treatment?: string
         }
         Relationships: [
           {
@@ -1452,6 +2464,261 @@ export type Database = {
           },
           {
             foreignKeyName: "supplier_bills_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_claims: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          credit_note_id: string | null
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          insurance_policy_id: string | null
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          credit_note_id?: string | null
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          insurance_policy_id?: string | null
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          credit_note_id?: string | null
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          insurance_policy_id?: string | null
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_claims_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_claims_credit_note_id_fkey"
+            columns: ["credit_note_id"]
+            isOneToOne: false
+            referencedRelation: "invoices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_claims_insurance_policy_id_fkey"
+            columns: ["insurance_policy_id"]
+            isOneToOne: false
+            referencedRelation: "insurance_policies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_claims_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_claims_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_claims_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_contracts: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          parent_contract_id: string | null
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          parent_contract_id?: string | null
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          parent_contract_id?: string | null
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_contracts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_contracts_parent_contract_id_fkey"
+            columns: ["parent_contract_id"]
+            isOneToOne: false
+            referencedRelation: "trade_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_contracts_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_contracts_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_contracts_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transfer_drafts: {
+        Row: {
+          amount: number
+          company_id: string | null
+          created_at: string
+          currency: string
+          details: NonNullable<Json>
+          id: string
+          reference: string
+          sales_order_id: string | null
+          shipment_id: string | null
+          status: string
+          supplier_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          company_id?: string | null
+          created_at?: string
+          currency?: string
+          details?: NonNullable<Json>
+          id?: string
+          reference?: string
+          sales_order_id?: string | null
+          shipment_id?: string | null
+          status?: string
+          supplier_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transfer_drafts_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_drafts_sales_order_id_fkey"
+            columns: ["sales_order_id"]
+            isOneToOne: false
+            referencedRelation: "sales_orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_drafts_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transfer_drafts_supplier_id_fkey"
             columns: ["supplier_id"]
             isOneToOne: false
             referencedRelation: "companies"
@@ -1483,11 +2750,44 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_buyer_quote: {
+        Args: { _date: string; _name: string; _token: string }
+        Returns: string
+      }
       allocate_lot: {
         Args: { _line_id: string; _lot_id: string; _volume: number }
         Returns: undefined
       }
+      buyer_availability: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          product_id: string
+          volume_m3: number
+        }[]
+      }
+      buyer_company_id: { Args: Record<PropertyKey, never>; Returns: string }
+      buyer_credit_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          credit_limit: number
+          exposure: number
+          remaining: number
+        }[]
+      }
+      confirm_container_request: { Args: { _id: string }; Returns: string }
       convert_quote_to_order: { Args: { _quote_id: string }; Returns: string }
+      create_payment_schedule: {
+        Args: { _order_id: string }
+        Returns: undefined
+      }
+      customer_credit_exposure: {
+        Args: {
+          _company: string
+          _exclude_order?: string
+          _exclude_request?: string
+        }
+        Returns: number
+      }
       has_any_role: {
         Args: {
           _roles: Database["public"]["Enums"]["app_role"][]
@@ -1503,6 +2803,24 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      list_partner_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          email: string
+          full_name: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }[]
+      }
+      partner_status_update: {
+        Args: { _id: string; _note: string; _status: string }
+        Returns: undefined
+      }
+      share_container_document: {
+        Args: { _document: string; _partner: string }
+        Returns: string
+      }
+      verified_buyer: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       app_role:
@@ -1512,6 +2830,9 @@ export type Database = {
         | "yard"
         | "accounts"
         | "management"
+        | "verified_customer"
+        | "freight_forwarder"
+        | "customs_broker"
       company_kind: "customer" | "supplier" | "both" | "haulier"
       deal_stage:
         | "lead"
@@ -1654,6 +2975,9 @@ export const Constants = {
         "yard",
         "accounts",
         "management",
+        "verified_customer",
+        "freight_forwarder",
+        "customs_broker",
       ],
       company_kind: ["customer", "supplier", "both", "haulier"],
       deal_stage: ["lead", "qualified", "quote", "negotiation", "won", "lost"],

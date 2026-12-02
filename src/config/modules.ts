@@ -3,6 +3,7 @@ import {
   Ship, Warehouse, Trees, Receipt, Banknote, BarChart3, ShieldCheck, FileCheck2, FileStack, TrendingUp, History, type LucideIcon,
 } from "lucide-react";
 import type { AppRole } from "./app";
+import { OPERATIONS } from './operations';
 
 export type DbTable =
   | "deals" | "companies" | "contacts" | "quotes" | "sales_orders" | "purchase_orders"
@@ -32,9 +33,9 @@ export const MODULES: ModuleDef[] = [
   { key: "contacts", title: "Contacts", icon: Users, group: "CRM", roles: ["admin", "sales", "management"], table: "contacts", blurb: "The people behind every account.", art: "forest" },
   { key: "quotes", title: "Quotes", icon: FileText, group: "Sales", roles: ["admin", "sales", "management", "accounts"], table: "quotes", blurb: "Price, send and convert quotes to orders.", art: "pile" },
   { key: "orders", title: "Sales orders", icon: ShoppingCart, group: "Sales", roles: ["admin", "sales", "management", "accounts", "yard", "logistics"], table: "sales_orders", blurb: "Confirmed orders, picking and dispatch.", art: "container" },
-  { key: "purchasing", title: "Purchase orders", icon: ClipboardList, group: "Supply", roles: ["admin", "logistics", "accounts", "management"], table: "purchase_orders", blurb: "Buying from Baltic and Nordic mills.", art: "forest" },
+  { key: "purchasing", title: "Purchase orders", icon: ClipboardList, group: "Supply", roles: ["admin", "logistics", "accounts", "management"], table: "purchase_orders", blurb: "USD purchasing from Chilean producers.", art: "forest" },
   { key: "shipments", title: "Shipments", icon: Ship, group: "Supply", roles: ["admin", "logistics", "yard", "management", "sales"], table: "shipments", blurb: "Vessels, containers and routes on the map.", art: "ship" },
-  { key: "stock", title: "Yard stock", icon: Warehouse, group: "Supply", roles: ["admin", "yard", "logistics", "sales", "management"], table: "inventory_lots", blurb: "Lots by bay, volume and status.", art: "pile" },
+  { key: "stock", title: "Container availability", icon: Warehouse, group: "Supply", roles: ["admin", "yard", "logistics", "sales", "management"], table: "inventory_lots", blurb: "Container programmes, transit lots and direct delivery.", art: "pile" },
   { key: "products", title: "Products", icon: Trees, group: "Supply", roles: ALL, table: "products", blurb: "Species, grades, sizes and prices.", art: "pile" },
   { key: "compliance", title: "Compliance centre", icon: FileCheck2, group: "Compliance", roles: ["admin", "logistics", "yard", "management"], blurb: "Certificates, checklists and due diligence evidence.", art: "forest" },
   { key: "invoices", title: "Invoices", icon: Receipt, group: "Finance", roles: ["admin", "accounts", "management"], table: "invoices", blurb: "Issue, chase and reconcile invoices.", art: "container" },
@@ -43,12 +44,16 @@ export const MODULES: ModuleDef[] = [
   { key: "profit", title: "Profit per shipment", icon: TrendingUp, group: "Insight", roles: ["admin", "management", "accounts"], blurb: "Revenue less purchase and landed cost.", art: "ship" },
   { key: "reports", title: "Reports", icon: BarChart3, group: "Insight", roles: ["admin", "management", "accounts"], blurb: "Every list, exportable to CSV.", art: "crane" },
   { key: "audit", title: "Audit trail", icon: History, group: "Insight", roles: ["admin", "management"], blurb: "Who changed what, and when.", art: "crane" },
+  { key: 'buyers', title: 'B2B buyers & requests', icon: ShieldCheck, group: 'Sales', roles: ['admin','sales','management'], blurb: 'Manual VAT verification and binding container requests.', art: 'container' },
+  ...OPERATIONS.map((o): ModuleDef => ({key:o.key,title:o.title,icon:o.key==='messages'?FileText:o.key==='integrations'||o.key==='sync'?ClipboardList:o.key==='eudr'||o.key==='customs'?FileCheck2:o.key==='contracts'?FileStack:Banknote,group:o.key==='messages'?'CRM':o.key==='customs'?'Supply':o.key==='eudr'?'Compliance':o.key==='integrations'||o.key==='sync'?'Integrations':'Finance',roles:ALL,blurb:o.note??o.title,art:'container'})),
+  {key:'b2b',title:'Buyer portal',icon:ShoppingCart,group:'Sales',roles:['verified_customer'],blurb:'Verified B2B container programmes.',art:'container'},
+  {key:'partner',title:'Partner documents',icon:FileCheck2,group:'Supply',roles:['freight_forwarder','customs_broker'],blurb:'Shared container milestones and documents.',art:'container'},
 ];
 
 export const DASHBOARD = { key: "dashboard", title: "Dashboard", icon: LayoutDashboard };
 export const USERS_MODULE = { key: "users", title: "Users & roles", icon: ShieldCheck };
 
-export const GROUPS = ["CRM", "Sales", "Supply", "Compliance", "Finance", "Insight"] as const;
+export const GROUPS = ["CRM", "Sales", "Supply", "Compliance", "Finance", "Integrations", "Insight"] as const;
 
 export function visibleModules(roles: AppRole[]) {
   return MODULES.filter((m) => m.roles.some((r) => roles.includes(r)));

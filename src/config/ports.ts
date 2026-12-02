@@ -1,18 +1,9 @@
 export const PORTS: Record<string, { lat: number; lng: number; country: string }> = {
-  Riga: { lat: 56.95, lng: 24.1, country: "Latvia" },
-  Sundsvall: { lat: 62.39, lng: 17.31, country: "Sweden" },
-  Kotka: { lat: 60.47, lng: 26.95, country: "Finland" },
-  "Klaipėda": { lat: 55.71, lng: 21.13, country: "Lithuania" },
-  Tilbury: { lat: 51.46, lng: 0.36, country: "United Kingdom" },
-  Hull: { lat: 53.74, lng: -0.33, country: "United Kingdom" },
-  Grangemouth: { lat: 56.03, lng: -3.7, country: "United Kingdom" },
-  Bristol: { lat: 51.45, lng: -2.59, country: "United Kingdom" },
-  Ipswich: { lat: 52.05, lng: 1.15, country: "United Kingdom" },
-  Felixstowe: { lat: 51.96, lng: 1.35, country: "United Kingdom" },
-  Southampton: { lat: 50.9, lng: -1.4, country: "United Kingdom" },
-  Dublin: { lat: 53.35, lng: -6.26, country: "Ireland" },
-  Rotterdam: { lat: 51.95, lng: 4.14, country: "Netherlands" },
-  "Le Havre": { lat: 49.49, lng: 0.11, country: "France" },
+  Hamburg: { lat: 53.54, lng: 9.98, country: "Germany" },
+  "San Antonio": { lat: -33.59, lng: -71.61, country: "Chile" },
+  Coronel: { lat: -37.03, lng: -73.15, country: "Chile" },
+  "San Vicente": { lat: -36.73, lng: -73.12, country: "Chile" },
+  Valparaiso: { lat: -33.04, lng: -71.63, country: "Chile" },
 };
 
 export const SHIPMENT_FLOW = ["booked", "at_sea", "customs", "delivered"] as const;

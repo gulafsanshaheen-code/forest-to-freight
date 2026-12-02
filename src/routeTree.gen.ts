@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as B2bRouteImport } from './routes/b2b'
 import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as PartnerRouteImport } from './routes/partner'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SiteRouteImport } from './routes/site'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -25,6 +27,7 @@ import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authentic
 import { Route as AuthenticatedMModuleRouteImport } from './routes/_authenticated/m/$module'
 import { Route as AuthenticatedMAuditRouteImport } from './routes/_authenticated/m/audit'
 import { Route as AuthenticatedMBillsRouteImport } from './routes/_authenticated/m/bills'
+import { Route as AuthenticatedMBuyersRouteImport } from './routes/_authenticated/m/buyers'
 import { Route as AuthenticatedMCompaniesRouteImport } from './routes/_authenticated/m/companies'
 import { Route as AuthenticatedMComplianceRouteImport } from './routes/_authenticated/m/compliance'
 import { Route as AuthenticatedMContactsRouteImport } from './routes/_authenticated/m/contacts'
@@ -61,9 +64,19 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const B2bRoute = B2bRouteImport.update({
+  id: '/b2b',
+  path: '/b2b',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnerRoute = PartnerRouteImport.update({
+  id: '/partner',
+  path: '/partner',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -124,6 +137,11 @@ const AuthenticatedMAuditRoute = AuthenticatedMAuditRouteImport.update({
 const AuthenticatedMBillsRoute = AuthenticatedMBillsRouteImport.update({
   id: '/m/bills',
   path: '/m/bills',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMBuyersRoute = AuthenticatedMBuyersRouteImport.update({
+  id: '/m/buyers',
+  path: '/m/buyers',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMCompaniesRoute = AuthenticatedMCompaniesRouteImport.update({
@@ -242,7 +260,9 @@ const AuthenticatedMShipmentsIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/b2b': typeof B2bRoute
   '/cookies': typeof CookiesRoute
+  '/partner': typeof PartnerRoute
   '/privacy': typeof PrivacyRoute
   '/site': typeof SiteRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -255,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/m/$module': typeof AuthenticatedMModuleRoute
   '/m/audit': typeof AuthenticatedMAuditRoute
   '/m/bills': typeof AuthenticatedMBillsRoute
+  '/m/buyers': typeof AuthenticatedMBuyersRoute
   '/m/companies': typeof AuthenticatedMCompaniesRoute
   '/m/compliance': typeof AuthenticatedMComplianceRoute
   '/m/contacts': typeof AuthenticatedMContactsRoute
@@ -280,7 +301,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/b2b': typeof B2bRoute
   '/cookies': typeof CookiesRoute
+  '/partner': typeof PartnerRoute
   '/privacy': typeof PrivacyRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/portal/$token': typeof PortalTokenRoute
@@ -292,6 +315,7 @@ export interface FileRoutesByTo {
   '/m/$module': typeof AuthenticatedMModuleRoute
   '/m/audit': typeof AuthenticatedMAuditRoute
   '/m/bills': typeof AuthenticatedMBillsRoute
+  '/m/buyers': typeof AuthenticatedMBuyersRoute
   '/m/companies': typeof AuthenticatedMCompaniesRoute
   '/m/compliance': typeof AuthenticatedMComplianceRoute
   '/m/contacts': typeof AuthenticatedMContactsRoute
@@ -319,7 +343,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/b2b': typeof B2bRoute
   '/cookies': typeof CookiesRoute
+  '/partner': typeof PartnerRoute
   '/privacy': typeof PrivacyRoute
   '/site': typeof SiteRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -332,6 +358,7 @@ export interface FileRoutesById {
   '/_authenticated/m/$module': typeof AuthenticatedMModuleRoute
   '/_authenticated/m/audit': typeof AuthenticatedMAuditRoute
   '/_authenticated/m/bills': typeof AuthenticatedMBillsRoute
+  '/_authenticated/m/buyers': typeof AuthenticatedMBuyersRoute
   '/_authenticated/m/companies': typeof AuthenticatedMCompaniesRoute
   '/_authenticated/m/compliance': typeof AuthenticatedMComplianceRoute
   '/_authenticated/m/contacts': typeof AuthenticatedMContactsRoute
@@ -359,7 +386,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/b2b'
     | '/cookies'
+    | '/partner'
     | '/privacy'
     | '/site'
     | '/dashboard'
@@ -372,6 +401,7 @@ export interface FileRouteTypes {
     | '/m/$module'
     | '/m/audit'
     | '/m/bills'
+    | '/m/buyers'
     | '/m/companies'
     | '/m/compliance'
     | '/m/contacts'
@@ -397,7 +427,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/b2b'
     | '/cookies'
+    | '/partner'
     | '/privacy'
     | '/dashboard'
     | '/portal/$token'
@@ -409,6 +441,7 @@ export interface FileRouteTypes {
     | '/m/$module'
     | '/m/audit'
     | '/m/bills'
+    | '/m/buyers'
     | '/m/companies'
     | '/m/compliance'
     | '/m/contacts'
@@ -435,7 +468,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/b2b'
     | '/cookies'
+    | '/partner'
     | '/privacy'
     | '/site'
     | '/_authenticated/dashboard'
@@ -448,6 +483,7 @@ export interface FileRouteTypes {
     | '/_authenticated/m/$module'
     | '/_authenticated/m/audit'
     | '/_authenticated/m/bills'
+    | '/_authenticated/m/buyers'
     | '/_authenticated/m/companies'
     | '/_authenticated/m/compliance'
     | '/_authenticated/m/contacts'
@@ -475,7 +511,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  B2bRoute: typeof B2bRoute
   CookiesRoute: typeof CookiesRoute
+  PartnerRoute: typeof PartnerRoute
   PrivacyRoute: typeof PrivacyRoute
   SiteRoute: typeof SiteRouteWithChildren
   PortalTokenRoute: typeof PortalTokenRoute
@@ -504,11 +542,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/b2b': {
+      id: '/b2b'
+      path: '/b2b'
+      fullPath: '/b2b'
+      preLoaderRoute: typeof B2bRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cookies': {
       id: '/cookies'
       path: '/cookies'
       fullPath: '/cookies'
       preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partner': {
+      id: '/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof PartnerRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -593,6 +645,13 @@ declare module '@tanstack/react-router' {
       path: '/m/bills'
       fullPath: '/m/bills'
       preLoaderRoute: typeof AuthenticatedMBillsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/m/buyers': {
+      id: '/_authenticated/m/buyers'
+      path: '/m/buyers'
+      fullPath: '/m/buyers'
+      preLoaderRoute: typeof AuthenticatedMBuyersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/m/companies': {
@@ -751,6 +810,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMModuleRoute: typeof AuthenticatedMModuleRoute
   AuthenticatedMAuditRoute: typeof AuthenticatedMAuditRoute
   AuthenticatedMBillsRoute: typeof AuthenticatedMBillsRoute
+  AuthenticatedMBuyersRoute: typeof AuthenticatedMBuyersRoute
   AuthenticatedMCompaniesRoute: typeof AuthenticatedMCompaniesRoute
   AuthenticatedMComplianceRoute: typeof AuthenticatedMComplianceRoute
   AuthenticatedMContactsRoute: typeof AuthenticatedMContactsRoute
@@ -778,6 +838,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedMModuleRoute: AuthenticatedMModuleRoute,
   AuthenticatedMAuditRoute: AuthenticatedMAuditRoute,
   AuthenticatedMBillsRoute: AuthenticatedMBillsRoute,
+  AuthenticatedMBuyersRoute: AuthenticatedMBuyersRoute,
   AuthenticatedMCompaniesRoute: AuthenticatedMCompaniesRoute,
   AuthenticatedMComplianceRoute: AuthenticatedMComplianceRoute,
   AuthenticatedMContactsRoute: AuthenticatedMContactsRoute,
@@ -826,7 +887,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  B2bRoute: B2bRoute,
   CookiesRoute: CookiesRoute,
+  PartnerRoute: PartnerRoute,
   PrivacyRoute: PrivacyRoute,
   SiteRoute: SiteRouteWithChildren,
   PortalTokenRoute: PortalTokenRoute,

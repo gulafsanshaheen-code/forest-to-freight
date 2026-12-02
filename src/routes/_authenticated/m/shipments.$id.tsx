@@ -21,6 +21,8 @@ import { canWrite } from "@/config/modules";
 import { useSession } from "@/hooks/use-session";
 import { uploadEvidence, openEvidence } from "@/lib/storage";
 import { pageHead } from "@/lib/head";
+import {ShareDocument} from "@/components/erp/share-document";
+import {CorrespondenceLink} from "@/components/erp/correspondence-link";
 
 const shipmentQuery = (id: string) => queryOptions({
   queryKey: ["shipment", id],
@@ -80,6 +82,7 @@ function ShipmentPage() {
   return (
     <div className="space-y-6">
       <Link to="/m/shipments" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Shipments</Link>
+      <CorrespondenceLink container={id} {...(s.customer_id?{company:s.customer_id}:{})} {...(s.sales_order_id?{order:s.sales_order_id}:{})}/>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <p className="text-sm font-semibold uppercase tracking-widest text-oak-deep">{s.direction} · {s.containers} container{s.containers === 1 ? "" : "s"}</p>
@@ -87,8 +90,9 @@ function ShipmentPage() {
           <p className="text-muted-foreground">{s.vessel ?? "Vessel TBC"} · {s.origin_port} → {s.destination_port} · ETD {fmtDate(s.etd)} · ETA {fmtDate(s.eta)}</p>
         </div>
       </div>
+      <div className="flex flex-wrap gap-4 text-sm"><Link to="/m/$module" params={{module:"customs"}} className="underline">Customs milestones</Link><Link to="/m/$module" params={{module:"eudr"}} className="underline">EUDR dossier</Link><Link to="/m/$module" params={{module:"messages"}} className="underline">Correspondence</Link><Link to="/m/$module" params={{module:"letters-credit"}} className="underline">Letters of Credit</Link><Link to="/m/$module" params={{module:"claims"}} className="underline">Claims</Link></div>
       <Tabs defaultValue="overview">
-        <TabsList className="flex-wrap"><TabsTrigger value="overview">Overview</TabsTrigger><TabsTrigger value="documents">Documents ({docs.length})</TabsTrigger><TabsTrigger value="costs">Costs</TabsTrigger><TabsTrigger value="goods">Goods in</TabsTrigger><TabsTrigger value="compliance">Compliance {missing.length ? `(${missing.length} missing)` : ""}</TabsTrigger></TabsList>
+        <TabsList className="flex-wrap"><TabsTrigger value="overview">Overview</TabsTrigger><TabsTrigger value="documents">Documents ({docs.length})</TabsTrigger><TabsTrigger value="costs">Costs</TabsTrigger><TabsTrigger value="goods">Goods receipt</TabsTrigger><TabsTrigger value="compliance">Compliance {missing.length ? `(${missing.length} missing)` : ""}</TabsTrigger></TabsList>
 
         <TabsContent value="overview" className="space-y-6">
           <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -123,7 +127,7 @@ function ShipmentPage() {
               )}
             </Panel>
             <Panel title="Lots on this shipment">
-              {lots.length === 0 ? <p className="text-sm text-muted-foreground">No lots yet — receive goods in the Goods in tab.</p> : (
+              {lots.length === 0 ? <p className="text-sm text-muted-foreground">No lots yet — receive goods in the Goods receipt tab.</p> : (
                 <ul className="space-y-2">{lots.map((l) => <li key={l.id} className="flex justify-between gap-2 rounded-2xl border p-3 text-sm"><span><span className="font-mono">{l.lot_code}</span> · {l.products?.species} {l.products?.grade}</span><span className="flex items-center gap-2">{m3(Number(l.volume_m3))}<StatusBadge status={l.qc_status} /></span></li>)}</ul>
               )}
             </Panel>
@@ -160,14 +164,14 @@ function DocumentsTab({ shipmentId, docs, canEdit, onChange }: { shipmentId: str
   return (
     <Panel title="Documents" action={canEdit ? (
       <div className="flex flex-wrap items-center gap-2">
-        <Select value={kind} onValueChange={setKind}><SelectTrigger className="w-44" aria-label="Document type"><SelectValue /></SelectTrigger><SelectContent>{["Bill of lading", "Commercial invoice", "Packing list", "Phytosanitary", "Customs entry", "Other"].map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent></Select>
+        <Select value={kind} onValueChange={setKind}><SelectTrigger className="w-44" aria-label="Document type"><SelectValue /></SelectTrigger><SelectContent>{["Bill of lading", "Commercial invoice", "Neutral packing list", "Phytosanitary certificate", "Certificate of origin", "Import VAT assessment", "Customs entry", "Other"].map((k) => <SelectItem key={k} value={k}>{k}</SelectItem>)}</SelectContent></Select>
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus-within:ring-3 focus-within:ring-ring"><FileUp className="h-4 w-4" />{up.isPending ? "Uploading…" : "Upload file"}<input type="file" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) up.mutate(f); e.target.value = ""; }} /></label>
       </div>) : null}>
       {docs.length === 0 ? <p className="text-sm text-muted-foreground">No documents yet.</p> : (
         <ul className="divide-y">{docs.map((doc) => (
           <li key={doc.id} className="flex items-center justify-between gap-2 py-3 text-sm">
             <span className="min-w-0 truncate"><strong>{doc.kind}</strong> · {doc.name} · {fmtDate(doc.created_at)}</span>
-            <span className="flex shrink-0 gap-1"><Button size="sm" variant="outline" className="rounded-full" onClick={() => void openEvidence(doc.storage_path)}><Download />Open</Button>{canEdit ? <Button size="icon" variant="ghost" aria-label={`Delete ${doc.name}`} onClick={() => del.mutate(doc)}><Trash2 /></Button> : null}</span>
+            <span className="flex shrink-0 gap-1"><Button size="sm" variant="outline" className="rounded-full" onClick={() => void openEvidence(doc.storage_path)}><Download />Open</Button>{canEdit?<ShareDocument document={doc.id}/>:null}{canEdit ? <Button size="icon" variant="ghost" aria-label={`Delete ${doc.name}`} onClick={() => del.mutate(doc)}><Trash2 /></Button> : null}</span>
           </li>
         ))}</ul>
       )}
@@ -176,15 +180,15 @@ function DocumentsTab({ shipmentId, docs, canEdit, onChange }: { shipmentId: str
 }
 
 function CostsTab({ s, costs, lots, canEdit, onChange }: { s: Data["s"]; costs: Data["costs"]; lots: Data["lots"]; canEdit: boolean; onChange: () => void }) {
-  const [n, setN] = useState({ kind: "Freight", amount: "", currency: "GBP", description: "" });
+  const [n, setN] = useState({ kind: "Ocean freight", amount: "", currency: "EUR", description: "" });
   const basis = (s.allocation_basis as Basis) ?? "volume";
-  const totalGbp = costs.reduce((sum, c) => sum + Number(c.amount) * Number(c.fx_to_gbp), 0);
+  const totalGbp = costs.reduce((sum, c) => sum + Number(c.amount) * Number(c.fx_to_eur), 0);
   const alloc = allocateLanded(lots.map((l) => ({ id: l.id, volume_m3: Number(l.volume_m3), weight_kg: Number(l.weight_kg), unit_cost: Number(l.unit_cost) })), totalGbp, basis);
   const max = Math.max(1, ...alloc.map((a) => a.after));
   const add = useMutation({
     mutationFn: async () => {
       const amt = Number(n.amount); if (!(amt > 0)) throw new Error("Enter an amount above 0.");
-      const { error } = await supabase.from("shipment_costs").insert({ shipment_id: s.id, kind: n.kind, amount: amt, currency: n.currency, fx_to_gbp: fxToGbp(n.currency), description: n.description.trim().slice(0, 200) || null });
+      const { error } = await supabase.from("shipment_costs").insert({ shipment_id: s.id, kind: n.kind, amount: amt, currency: n.currency, fx_to_eur: fxToGbp(n.currency), description: n.description.trim().slice(0, 200) || null });
       if (error) throw error;
     },
     onSuccess: () => { toast.success("Cost added"); setN({ ...n, amount: "", description: "" }); onChange(); }, onError: (e: Error) => toast.error(e.message),
@@ -206,7 +210,7 @@ function CostsTab({ s, costs, lots, canEdit, onChange }: { s: Data["s"]; costs: 
           </form>
         ) : null}
         <ul className="divide-y text-sm">{costs.map((c) => (
-          <li key={c.id} className="flex items-center justify-between gap-2 py-2"><span>{c.kind}{c.description ? ` · ${c.description}` : ""}</span><span className="flex items-center gap-2 tabular-nums">{money(Number(c.amount), c.currency, 2)}{c.currency !== "GBP" ? <span className="text-xs text-muted-foreground">= {money(Number(c.amount) * Number(c.fx_to_gbp), "GBP", 2)}</span> : null}{canEdit ? <Button size="icon" variant="ghost" aria-label={`Delete ${c.kind} cost`} onClick={() => del.mutate(c.id)}><Trash2 /></Button> : null}</span></li>
+          <li key={c.id} className="flex items-center justify-between gap-2 py-2"><span>{c.kind}{c.description ? ` · ${c.description}` : ""}</span><span className="flex items-center gap-2 tabular-nums">{money(Number(c.amount), c.currency, 2)}{c.currency !== "EUR" ? <span className="text-xs text-muted-foreground">= {money(Number(c.amount) * Number(c.fx_to_eur), "EUR", 2)}</span> : null}{canEdit ? <Button size="icon" variant="ghost" aria-label={`Delete ${c.kind} cost`} onClick={() => del.mutate(c.id)}><Trash2 /></Button> : null}</span></li>
         ))}{costs.length === 0 ? <li className="py-4 text-muted-foreground">No costs yet.</li> : null}</ul>
       </Panel>
       <Panel title="Unit cost per m³ — before and after" action={
@@ -219,8 +223,8 @@ function CostsTab({ s, costs, lots, canEdit, onChange }: { s: Data["s"]; costs: 
               <li key={a.id}>
                 <p className="flex justify-between text-sm"><span className="font-mono">{lot?.lot_code}</span><span className="text-muted-foreground">+{money(a.allocated)} allocated</span></p>
                 <div className="mt-1 space-y-1">
-                  <div className="flex items-center gap-2 text-xs"><span className="w-12">Before</span><div className="h-3 flex-1 overflow-hidden rounded-full bg-muted"><div className="animate-fill-bar h-full rounded-full bg-primary/60" style={{ width: `${(a.before / max) * 100}%` }} /></div><span className="w-20 text-right tabular-nums">{money(a.before, "GBP", 2)}</span></div>
-                  <div className="flex items-center gap-2 text-xs"><span className="w-12">After</span><div className="h-3 flex-1 overflow-hidden rounded-full bg-muted"><div className="animate-fill-bar h-full rounded-full bg-oak" style={{ width: `${(a.after / max) * 100}%`, animationDelay: "200ms" }} /></div><span className="w-20 text-right font-semibold tabular-nums">{money(a.after, "GBP", 2)}</span></div>
+                  <div className="flex items-center gap-2 text-xs"><span className="w-12">Before</span><div className="h-3 flex-1 overflow-hidden rounded-full bg-muted"><div className="animate-fill-bar h-full rounded-full bg-primary/60" style={{ width: `${(a.before / max) * 100}%` }} /></div><span className="w-20 text-right tabular-nums">{money(a.before, "EUR", 2)}</span></div>
+                  <div className="flex items-center gap-2 text-xs"><span className="w-12">After</span><div className="h-3 flex-1 overflow-hidden rounded-full bg-muted"><div className="animate-fill-bar h-full rounded-full bg-oak" style={{ width: `${(a.after / max) * 100}%`, animationDelay: "200ms" }} /></div><span className="w-20 text-right font-semibold tabular-nums">{money(a.after, "EUR", 2)}</span></div>
                 </div>
               </li>
             );
@@ -232,7 +236,7 @@ function CostsTab({ s, costs, lots, canEdit, onChange }: { s: Data["s"]; costs: 
 }
 
 function GoodsInTab({ s, lots, pos, products, canEdit, canShip, onChange }: { s: Data["s"]; lots: Data["lots"]; pos: Data["pos"]; products: { id: string; species: string; grade: string; sku: string }[]; canEdit: boolean; canShip: boolean; onChange: () => void }) {
-  const blank = { product_id: "", lot_code: `LOT-${Math.floor(30000 + Math.random() * 60000)}`, length_mm: "4800", width_mm: "100", thickness_mm: "47", pieces: "", moisture_pct: "18", yard: "Tilbury", yard_location: "", qc_status: "pass", unit_cost: "" };
+  const blank = { product_id: "", lot_code: `LOT-${Math.floor(30000 + Math.random() * 60000)}`, length_mm: "4800", width_mm: "100", thickness_mm: "47", pieces: "", moisture_pct: "18", yard: "Direct customer delivery", yard_location: "", qc_status: "pass", unit_cost: "" };
   const [f, setF] = useState(blank);
   const vol = volumeFromDims(Number(f.length_mm), Number(f.width_mm), Number(f.thickness_mm), Number(f.pieces));
   const poLines = pos.flatMap((p) => p.purchase_order_lines);
@@ -241,7 +245,7 @@ function GoodsInTab({ s, lots, pos, products, canEdit, canShip, onChange }: { s:
       if (!f.product_id) throw new Error("Choose the product.");
       if (!/^[A-Za-z0-9-]{3,30}$/.test(f.lot_code)) throw new Error("Lot code: 3–30 letters, numbers or dashes.");
       if (!(vol.m3 > 0)) throw new Error("Enter dimensions and pieces.");
-      if (!f.yard_location.trim()) throw new Error("Enter the bay or shed.");
+      if (!f.yard_location.trim()) throw new Error("Enter the container or customer location.");
       const m = Number(f.moisture_pct); if (!(m >= 0 && m <= 60)) throw new Error("Moisture must be 0–60%.");
       const { error } = await supabase.from("inventory_lots").insert({
         lot_code: f.lot_code.toUpperCase(), product_id: f.product_id, shipment_id: s.id, volume_m3: vol.m3, pieces: Number(f.pieces), length_mm: Number(f.length_mm), width_mm: Number(f.width_mm), thickness_mm: Number(f.thickness_mm),
@@ -265,18 +269,18 @@ function GoodsInTab({ s, lots, pos, products, canEdit, canShip, onChange }: { s:
   });
   return (
     <div className="space-y-6">
-      {canShip && s.status !== "delivered" ? <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border bg-accent/30 p-4"><p className="text-sm">When the containers are tipped, book each lot in below, then mark the shipment received. Linked POs move to Received.</p><Button className="rounded-full" onClick={() => receive.mutate()}><PackageCheck />Mark shipment received</Button></div> : null}
+      {canShip && s.status !== "delivered" ? <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border bg-accent/30 p-4"><p className="text-sm">Confirm direct customer receipt of each container lot, then mark delivered. Linked POs move to Received.</p><Button className="rounded-full" onClick={() => receive.mutate()}><PackageCheck />Mark shipment received</Button></div> : null}
       {poLines.length ? <Panel title="Expected from POs"><ul className="text-sm">{poLines.map((l, i) => <li key={i}>{l.species} {l.grade} · {l.form} · {m3(Number(l.volume_m3))}</li>)}</ul></Panel> : null}
       {canEdit ? (
         <Panel title="Book in a lot">
           <form className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" onSubmit={(e) => { e.preventDefault(); add.mutate(); }} noValidate>
             <div className="sm:col-span-2"><Field label="Product (species, grade)" id="gi-p"><Select value={f.product_id} onValueChange={(v) => setF({ ...f, product_id: v })}><SelectTrigger id="gi-p"><SelectValue placeholder="Choose" /></SelectTrigger><SelectContent>{products.map((p) => <SelectItem key={p.id} value={p.id}>{p.species} · {p.grade} · {p.sku}</SelectItem>)}</SelectContent></Select></Field></div>
             <Field label="Lot code" id="gi-code"><Input id="gi-code" value={f.lot_code} maxLength={30} onChange={(e) => setF({ ...f, lot_code: e.target.value })} /></Field>
-            <Field label="Purchase cost £/m³" id="gi-cost"><Input id="gi-cost" type="number" min={0} value={f.unit_cost} onChange={(e) => setF({ ...f, unit_cost: e.target.value })} /></Field>
+            <Field label="Purchase cost EUR/m³" id="gi-cost"><Input id="gi-cost" type="number" min={0} value={f.unit_cost} onChange={(e) => setF({ ...f, unit_cost: e.target.value })} /></Field>
             {([["length_mm", "Length mm"], ["width_mm", "Width mm"], ["thickness_mm", "Thickness mm"], ["pieces", "Pieces"]] as const).map(([k, l]) => <Field key={k} label={l} id={`gi-${k}`}><Input id={`gi-${k}`} type="number" min={0} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></Field>)}
             <Field label="Moisture %" id="gi-m"><Input id="gi-m" type="number" min={0} max={60} value={f.moisture_pct} onChange={(e) => setF({ ...f, moisture_pct: e.target.value })} /></Field>
-            <Field label="Yard" id="gi-y"><Select value={f.yard} onValueChange={(v) => setF({ ...f, yard: v })}><SelectTrigger id="gi-y"><SelectValue /></SelectTrigger><SelectContent>{YARDS.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent></Select></Field>
-            <Field label="Bay / shed" id="gi-bay"><Input id="gi-bay" maxLength={60} placeholder="Bay A3" value={f.yard_location} onChange={(e) => setF({ ...f, yard_location: e.target.value })} /></Field>
+            <Field label="Delivery location" id="gi-y"><Select value={f.yard} onValueChange={(v) => setF({ ...f, yard: v })}><SelectTrigger id="gi-y"><SelectValue /></SelectTrigger><SelectContent>{YARDS.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent></Select></Field>
+            <Field label="Container / customer location" id="gi-bay"><Input id="gi-bay" maxLength={60} placeholder="Customer unloading area" value={f.yard_location} onChange={(e) => setF({ ...f, yard_location: e.target.value })} /></Field>
             <Field label="Quality check" id="gi-qc"><Select value={f.qc_status} onValueChange={(v) => setF({ ...f, qc_status: v })}><SelectTrigger id="gi-qc"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="pass">Pass</SelectItem><SelectItem value="fail">Fail (quarantine)</SelectItem><SelectItem value="pending">Pending</SelectItem></SelectContent></Select></Field>
             <div className="flex items-end justify-between gap-2 sm:col-span-2 lg:col-span-4"><p className="text-sm">Volume: <strong>{m3(vol.m3)}</strong> · {vol.cuft} ft³</p><Button type="submit" disabled={add.isPending}><Plus />Book lot in</Button></div>
           </form>
@@ -327,7 +331,7 @@ function ComplianceTab({ s, items, canEdit, isAdmin, canShip, onChange }: { s: D
         {s.ready_override_reason ? <p className="mb-3 rounded-2xl bg-destructive/10 p-3 text-sm">Admin override: {s.ready_override_reason}</p> : null}
         <ul className="divide-y">{items.map((i) => (
           <li key={i.id} className="grid gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-            <div className="min-w-0"><p className="font-medium">{COMPLIANCE_ITEMS[i.item] ?? i.item} {i.required ? "" : <span className="text-xs text-muted-foreground">(not required)</span>}</p>{i.storage_path ? <button className="text-xs underline" onClick={() => void openEvidence(i.storage_path!)}>Open evidence</button> : null}</div>
+            <div className="min-w-0"><p className="font-medium">{COMPLIANCE_ITEMS[i.item] ?? i.item} {i.required ? "" : <span className="text-xs text-muted-foreground">(not required)</span>}</p>{i.storage_path ? <button className="text-xs underline" onClick={() => void openEvidence(i.storage_path ?? "")}>Open evidence</button> : null}</div>
             <div className="flex flex-wrap items-center gap-2">
               {canEdit ? <>
                 <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={i.required} onChange={(e) => set.mutate({ id: i.id, patch: { required: e.target.checked } })} />Required</label>

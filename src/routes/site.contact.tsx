@@ -32,7 +32,7 @@ function Contact() {
   const { data: products } = useSuspenseQuery(publicProductsQuery);
   const species = Array.from(new Set(products.map((p) => p.species))).sort();
   const submit = useServerFn(submitQuoteRequest);
-  const [f, setF] = useState<F>({ name: "", company: "", email: "", phone: "", country: "United Kingdom", species: search.species ?? "", form: "Sawn", grade: "", volume: "", volume_unit: "m3", destination_port: "", incoterm: "DAP", message: "", website: "" });
+  const [f, setF] = useState<F>({ name: "", company: "", email: "", phone: "", country: "Germany", species: search.species ?? "", form: "Sawn", grade: "", volume: "", volume_unit: "m3", destination_port: "Hamburg", incoterm: "CIF Hamburg", message: "", website: "" });
   const [err, setErr] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
@@ -72,10 +72,10 @@ function Contact() {
     <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 lg:grid-cols-[1fr_2fr]">
       <aside>
         <h1 className="font-display text-5xl font-semibold">Request a quote</h1>
-        <p className="mt-3 text-muted-foreground">Tell us what you need. No prices are shown online — every quote is prepared for your volume and destination.</p>
+        <p className="mt-3 text-muted-foreground">Tell us what you need. The public catalogue is high-level. Pricing and availability require verified B2B access.</p>
         <ul className="mt-8 space-y-3 text-sm">
-          <li className="flex gap-2"><MapPin className="h-4 w-4 text-oak" />Placeholder address, UK</li>
-          <li className="flex gap-2"><Phone className="h-4 w-4 text-oak" />+44 0000 000000 (placeholder)</li>
+          <li className="flex gap-2"><MapPin className="h-4 w-4 text-oak" />Hamburg, Germany · address pending</li>
+          <li className="flex gap-2"><Phone className="h-4 w-4 text-oak" />German telephone contact pending</li>
           <li className="flex gap-2"><Mail className="h-4 w-4 text-oak" />sales@example.com (placeholder)</li>
         </ul>
       </aside>

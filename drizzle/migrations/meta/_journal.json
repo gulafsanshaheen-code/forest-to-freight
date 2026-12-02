@@ -43,6 +43,48 @@
       "when": 1796157929378,
       "tag": "0005_remove_anon_product_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796218312741,
+      "tag": "0006_external_trade_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796218412144,
+      "tag": "0007_chile_b2b_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796218515301,
+      "tag": "0008_b2b_access_enforcement",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796218786261,
+      "tag": "0009_container_order_and_partner_workflows",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796219154196,
+      "tag": "0010_container_credit_exposure_and_relations",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796219188289,
+      "tag": "0011_binding_request_and_partner_milestones",
+      "breakpoints": true
     }
   ]
 }

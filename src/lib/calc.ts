@@ -1,15 +1,15 @@
 // Pure business rules shared by screens and tests. No I/O here.
 
-export const CURRENCIES = ["GBP", "EUR", "USD"] as const;
+export const CURRENCIES = ["EUR", "USD"] as const;
 export type Currency = (typeof CURRENCIES)[number];
-/** Demo exchange rates into GBP. Replace with a live feed when needed. */
-export const FX_TO_GBP: Record<Currency, number> = { GBP: 1, EUR: 0.85, USD: 0.79 };
+/** EUR operating currency. Legacy exported names retained for existing modules. */
+export const FX_TO_GBP: Record<Currency, number> = { EUR: 1, USD: 0.92 };
 export const fxToGbp = (c: string) => FX_TO_GBP[(c as Currency)] ?? 1;
 export const toGbp = (amount: number, currency: string) => amount * fxToGbp(currency);
 export const convert = (amount: number, from: string, to: string) => toGbp(amount, from) / fxToGbp(to);
 
-export const money = (n: number, currency = "GBP", digits = 0) =>
-  new Intl.NumberFormat("en-GB", { style: "currency", currency, maximumFractionDigits: digits, minimumFractionDigits: digits }).format(Number.isFinite(n) ? n : 0);
+export const money = (n: number, currency = "EUR", digits = 0) =>
+  new Intl.NumberFormat("en-DE", { style: "currency", currency, maximumFractionDigits: digits, minimumFractionDigits: digits }).format(Number.isFinite(n) ? n : 0);
 export const m3 = (n: number) => `${(Number.isFinite(n) ? n : 0).toLocaleString("en-GB", { maximumFractionDigits: 2 })} m³`;
 
 /** 1 m³ = 35.3147 cubic feet. */
@@ -27,7 +27,7 @@ export type Line = { volume_m3: number; unit_price: number; currency: string };
 export function linesTotal(lines: Line[], docCurrency: string) {
   return lines.reduce((s, l) => s + convert(l.volume_m3 * l.unit_price, l.currency, docCurrency), 0);
 }
-/** Margin vs average lot cost (GBP per m³ by species). Lines without a known cost count at zero cost. */
+/** Margin vs average lot cost (EUR per m³ by species). Lines without a known cost count at zero cost. */
 export function marginEstimate(lines: (Line & { species: string })[], avgCostGbp: Record<string, number>) {
   let revenue = 0, cost = 0;
   for (const l of lines) {
@@ -38,10 +38,10 @@ export function marginEstimate(lines: (Line & { species: string })[], avgCostGbp
   return { revenue, cost, margin, pct: revenue > 0 ? (margin / revenue) * 100 : 0 };
 }
 
-/** UK customers pay 20% VAT; customers outside the UK are zero-rated. */
+/** Demo domestic German standard VAT. Cross-border treatment requires accounts review. */
 export function vatRateFor(country: string | null | undefined) {
   const c = (country ?? "").trim().toLowerCase();
-  return ["united kingdom", "uk", "england", "scotland", "wales", "northern ireland", "great britain"].includes(c) ? 20 : 0;
+  return ["germany", "deutschland", "de"].includes(c) ? 19 : 0;
 }
 export function invoiceAmounts(net: number, country: string | null | undefined) {
   const rate = vatRateFor(country);
@@ -51,7 +51,7 @@ export function invoiceAmounts(net: number, country: string | null | undefined) 
 
 export type Basis = "volume" | "weight" | "value";
 export type LotForCost = { id: string; volume_m3: number; weight_kg: number; unit_cost: number };
-/** Spreads a GBP total across lots by volume, weight or purchase value. Returns GBP per lot and per-m³ before/after. */
+/** Spreads an EUR total across lots by volume, weight or purchase value. Returns EUR per lot and per-m³ before/after. */
 export function allocateLanded(lots: LotForCost[], totalGbp: number, basis: Basis) {
   const weightOf = (l: LotForCost) => (basis === "volume" ? l.volume_m3 : basis === "weight" ? l.weight_kg : l.volume_m3 * l.unit_cost);
   const sum = lots.reduce((s, l) => s + weightOf(l), 0);
@@ -86,7 +86,7 @@ export function progressByDates(etd: string | null, eta: string | null, today = 
   return Math.max(0, Math.min(100, Math.round(((t - a) / (b - a)) * 100)));
 }
 
-/** Profit per shipment, all in GBP. */
+/** Profit per shipment, all in EUR. */
 export function shipmentProfit(revenue: number, purchase: number, landed: number) {
   const profit = revenue - purchase - landed;
   return { profit, pct: revenue > 0 ? (profit / revenue) * 100 : 0 };
@@ -151,4 +151,22 @@ export function certState(expires: string | null, today = new Date()) {
   if (!expires) return "valid";
   const left = -daysBetween(expires, today);
   return left < 0 ? "expired" : left <= 30 ? "expiring" : "valid";
+}
+
+export const HC40_CAPACITY_M3 = 76.3;
+export const USD_EUR_DEMO = 0.92;
+export function containerCapacity(lines: { length_mm: number; width_mm: number; thickness_mm: number; packs: number; pieces_per_pack: number }[], capacity = HC40_CAPACITY_M3) {
+  const volume = lines.reduce((s, l) => s + (l.length_mm*l.width_mm*l.thickness_mm*l.packs*l.pieces_per_pack)/1e9, 0);
+  return { volume: Math.round(volume * 1000) / 1000, remaining: Math.max(0, Math.round((capacity - volume) * 1000) / 1000), exceeded: volume > capacity };
+}
+export function paymentSchedule(net: number) {
+  const cents = Math.round(net * 100);
+  const down = Math.round(cents * 0.4);
+  return { down: down / 100, final: (cents - down) / 100 };
+}
+export const creditCheck = (limit: number, exposure: number, request: number) => ({ allowed: request + exposure <= limit, remaining: Math.max(0, limit - exposure - request) });
+export function containerMargin(revenueEur: number, purchaseUsd: number, costs: { amount: number; currency: string }[], rate = USD_EUR_DEMO) {
+  const purchaseEur = purchaseUsd * rate;
+  const landedEur = costs.reduce((s, c) => s + c.amount * (c.currency === "USD" ? rate : 1), 0);
+  return { purchaseEur, landedEur, ...shipmentProfit(revenueEur, purchaseEur, landedEur) };
 }

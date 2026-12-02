@@ -38,7 +38,11 @@ function AuthPage() {
       toast.error(error.message === "Invalid login credentials" ? "Email or password is incorrect." : error.message);
       return false;
     }
-    await navigate({ to: "/dashboard", replace: true });
+    const { data: user } = await supabase.auth.getUser();
+    const { data: roles } = await supabase.from('user_roles').select('role').eq('user_id', user.user?.id ?? '');
+    if(roles?.some(r=>r.role==='freight_forwarder'||r.role==='customs_broker')) await navigate({to:'/partner',replace:true});
+    else if(!roles?.some(r=>['admin','sales','logistics','yard','accounts','management'].includes(r.role))) await navigate({to:'/b2b',replace:true});
+    else await navigate({ to: "/dashboard", replace: true });
     return true;
   }
 
@@ -105,6 +109,7 @@ function AuthPage() {
               Sign in
             </Button>
           </form>
+          <p className="mt-4 text-sm"><Link to="/b2b" className="underline">Register a B2B buyer account</Link></p>
 
           <div className="mt-10 rounded-3xl border border-dashed bg-card p-5">
             <p className="text-xs font-semibold uppercase tracking-widest text-oak-deep">Demo only</p>

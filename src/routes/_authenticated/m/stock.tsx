@@ -32,7 +32,7 @@ const transitQuery = queryOptions({
 });
 
 export const Route = createFileRoute("/_authenticated/m/stock")({
-  head: () => pageHead("Yard stock", "Lots by yard and bay, ageing, alerts and goods in transit."),
+  head: () => pageHead("Container availability", "Container lots, direct-delivery locations, ageing and goods in transit."),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(lotsQuery), context.queryClient.ensureQueryData(transitQuery)]),
   component: StockPage,
   errorComponent: () => <p className="text-destructive">Stock didn't load. Please refresh.</p>,
@@ -60,7 +60,7 @@ function StockPage() {
 
   const doMove = useMutation({
     mutationFn: async (m: { id: string; yard: string; bay: string }) => {
-      if (!m.bay.trim()) throw new Error("Enter the bay or shed.");
+      if (!m.bay.trim()) throw new Error("Enter the container or customer location.");
       const { error } = await supabase.from("inventory_lots").update({ yard: m.yard, yard_location: m.bay.trim().slice(0, 60) }).eq("id", m.id);
       if (error) throw error;
     },
@@ -73,22 +73,22 @@ function StockPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader icon={Warehouse} title="Yard stock" subtitle={`${m3(lots.reduce((s, l) => s + free(l), 0))} free across ${lots.length} lots`} />
+      <PageHeader icon={Warehouse} title="Container availability" subtitle={`${m3(lots.reduce((s, l) => s + free(l), 0))} free across ${lots.length} lots`} />
       {low.length ? (
         <div className="flex items-start gap-3 rounded-3xl border border-destructive/40 bg-destructive/10 p-4" role="alert">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
-          <p className="text-sm"><strong>Low stock</strong> (under {LOW_STOCK_M3} m³ free): {low.map((l) => `${l.s} ${m3(l.free)}`).join(" · ")}</p>
+          <p className="text-sm"><strong>Low programme availability</strong> (under {LOW_STOCK_M3} m³ free): {low.map((l) => `${l.s} ${m3(l.free)}`).join(" · ")}</p>
         </div>
       ) : null}
       <Tabs defaultValue="yard">
-        <TabsList><TabsTrigger value="yard">In the yard</TabsTrigger><TabsTrigger value="transit">Goods in transit ({transit.length})</TabsTrigger><TabsTrigger value="species">By species</TabsTrigger></TabsList>
+        <TabsList><TabsTrigger value="yard">Container programmes</TabsTrigger><TabsTrigger value="transit">Goods in transit ({transit.length})</TabsTrigger><TabsTrigger value="species">By species</TabsTrigger></TabsList>
         <TabsContent value="yard">
           <DataTable filename="stock-lots" rows={rows}
-            toolbar={<>{filterSel("species", sp, setSp, species, "All species")}{filterSel("yard", yard, setYard, [...YARDS], "All yards")}{filterSel("status", st, setSt, ["in_stock", "reserved", "quarantine"], "Any status")}</>}
+            toolbar={<>{filterSel("species", sp, setSp, species, "All species")}{filterSel("yard", yard, setYard, [...YARDS], "All locations")}{filterSel("status", st, setSt, ["in_stock", "reserved", "quarantine"], "Any status")}</>}
             cols={[
               { key: "lot_code", label: "Lot", className: "font-mono" },
               { key: "product", label: "Product", csv: (l) => `${l.products?.species} ${l.products?.grade}` },
-              { key: "where", label: "Yard / bay", csv: (l) => `${l.yard} · ${l.yard_location}` },
+              { key: "where", label: "Delivery location", csv: (l) => `${l.yard} · ${l.yard_location}` },
               { key: "volume_m3", label: "Volume m³", csv: (l) => Number(l.volume_m3) },
               { key: "free", label: "Free m³", csv: (l) => free(l) },
               { key: "age", label: "Age (days)", csv: (l) => daysBetween(l.received_at), render: (l) => { const d = daysBetween(l.received_at); return <span className={d > 90 ? "font-semibold text-destructive" : ""}>{d}</span>; } },
@@ -113,7 +113,7 @@ function StockPage() {
           ]} />
         </TabsContent>
         <TabsContent value="species">
-          <Panel title="Free stock by species">
+          <Panel title="Programme volume by species">
             <ul className="space-y-3">{bySpecies.map((x) => (
               <li key={x.s}><p className="flex justify-between text-sm"><span>{x.s}</span><span className={x.free < LOW_STOCK_M3 ? "font-semibold text-destructive" : ""}>{m3(x.free)}</span></p>
                 <div className="mt-1 h-2.5 overflow-hidden rounded-full bg-muted"><div className="animate-fill-bar h-full rounded-full bg-oak" style={{ width: `${(x.free / Math.max(1, ...bySpecies.map((b) => b.free))) * 100}%` }} /></div></li>
@@ -126,8 +126,8 @@ function StockPage() {
         <DialogContent className="rounded-3xl">
           <DialogHeader><DialogTitle>Move {move?.lot.lot_code}</DialogTitle></DialogHeader>
           {move ? <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Yard" id="mv-y"><Select value={move.yard} onValueChange={(v) => setMove({ ...move, yard: v })}><SelectTrigger id="mv-y"><SelectValue /></SelectTrigger><SelectContent>{YARDS.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent></Select></Field>
-            <Field label="Bay / shed" id="mv-b"><Input id="mv-b" maxLength={60} value={move.bay} onChange={(e) => setMove({ ...move, bay: e.target.value })} /></Field>
+            <Field label="Delivery location" id="mv-y"><Select value={move.yard} onValueChange={(v) => setMove({ ...move, yard: v })}><SelectTrigger id="mv-y"><SelectValue /></SelectTrigger><SelectContent>{YARDS.map((y) => <SelectItem key={y} value={y}>{y}</SelectItem>)}</SelectContent></Select></Field>
+            <Field label="Container / customer location" id="mv-b"><Input id="mv-b" maxLength={60} value={move.bay} onChange={(e) => setMove({ ...move, bay: e.target.value })} /></Field>
           </div> : null}
           <DialogFooter><Button variant="outline" onClick={() => setMove(null)}>Cancel</Button><Button onClick={() => move && doMove.mutate({ id: move.lot.id, yard: move.yard, bay: move.bay })}>Move lot</Button></DialogFooter>
         </DialogContent>
@@ -145,7 +145,7 @@ function StockPage() {
                 <p className="text-sm">{m3(Number(label.volume_m3))} · {label.pieces} pcs · MC {label.moisture_pct ?? "—"}% · QC {label.qc_status}</p>
                 <div className="mt-2"><Barcode value={label.lot_code} /></div>
                 <p className="text-center font-mono text-xs">{label.lot_code}</p>
-                <p className="mt-1 text-[10px]">Received {fmtDate(label.received_at)} · cost {money(Number(label.unit_cost), "GBP", 2)}/m³</p>
+                <p className="mt-1 text-[10px]">Received {fmtDate(label.received_at)} · cost {money(Number(label.unit_cost), "EUR", 2)}/m³</p>
               </div>
             </div>
           ) : null}

@@ -1,0 +1,12 @@
+import { createFileRoute,Link } from '@tanstack/react-router';
+import { useEffect,useState } from 'react';
+import { useQuery,useMutation,useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { pageHead } from '@/lib/head';
+import { APP } from '@/config/app';
+import { DataTable,StatusBadge,Disclaimer } from '@/components/erp/kit';
+import { Button } from '@/components/ui/button';
+import { openEvidence } from '@/lib/storage';
+import { toast } from 'sonner';
+export const Route=createFileRoute('/partner')({ssr:false,head:()=>pageHead('Forwarder & broker portal','Restricted shared container documents and milestones.',{noindex:true}),component:Partner});
+function Partner(){const [user,setUser]=useState<string|null>(null);const qc=useQueryClient();useEffect(()=>{void supabase.auth.getUser().then(r=>setUser(r.data.user?.id??null))},[]);const records=useQuery({queryKey:['partner-shares',user],enabled:!!user,queryFn:async()=>{const r=await supabase.from('shared_container_documents').select('*').eq('user_id',user??'').order('created_at',{ascending:false}).limit(200);if(r.error)throw r.error;return r.data}});const update=useMutation({mutationFn:async(id:string)=>{const r=await supabase.rpc('partner_status_update',{_id:id,_status:'reviewed',_note:'Shared documentation reviewed by partner'});if(r.error)throw r.error},onSuccess:()=>{toast.success('Review recorded');void qc.invalidateQueries({queryKey:['partner-shares']})},onError:(e:Error)=>toast.error(e.message)});return <main className="mx-auto max-w-5xl space-y-6 p-6"><Link to="/site" className="font-display text-xl font-semibold">{APP.name}</Link><h1 className="text-3xl font-semibold">Forwarder & customs-broker portal</h1><Disclaimer/>{!user?<Button asChild><Link to="/auth">Sign in for shared documents</Link></Button>:<><p className="text-muted-foreground">Only documents explicitly shared with your account are listed.</p><DataTable rows={records.data??[]} filename="shared-documents" cols={[{key:'name',label:'Document'},{key:'kind',label:'Type'},{key:'status',label:'Status',render:r=><StatusBadge status={r.status}/>},{key:'note',label:'Latest note'},{key:'actions',label:'',csv:()=>'',render:r=><div className="flex gap-2">{r.storage_path?<Button variant="outline" size="sm" onClick={()=>void openEvidence(r.storage_path??'').catch(e=>toast.error(e.message))}>Open</Button>:null}<Button size="sm" disabled={update.isPending} onClick={()=>update.mutate(r.id)}>Mark reviewed</Button></div>}]}/></>}</main>}

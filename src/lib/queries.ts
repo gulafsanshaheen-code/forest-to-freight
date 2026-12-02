@@ -44,7 +44,7 @@ export const shipmentsQuery = queryOptions({
 });
 
 export const gbp = (n: number) =>
-  new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 }).format(n);
+  new Intl.NumberFormat("en-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
 
 export const profilesQuery = queryOptions({
   queryKey: ["profiles"],
@@ -75,7 +75,7 @@ export const lotsQuery = queryOptions({
   },
 });
 
-/** Average purchase cost per m³ (GBP) by species, from lots that passed QC. */
+/** Average purchase cost per m³ (EUR) by species, from lots that passed QC. */
 export const avgCostQuery = queryOptions({
   queryKey: ["avg-cost"],
   queryFn: async () => {
@@ -122,7 +122,7 @@ export const posQuery = queryOptions({
 export const invoicesQuery = queryOptions({
   queryKey: ["invoices"],
   queryFn: async () => {
-    const { data, error } = await supabase.from("invoices").select("id, number, status, amount, vat, vat_rate, currency, issued_at, due_date, company_id, sales_order_id, companies(name, country), payments(amount)").order("issued_at", { ascending: false });
+    const { data, error } = await supabase.from("invoices").select("id, number, status, amount, vat, vat_rate, currency, issued_at, due_date, company_id, sales_order_id, shipment_id, reference_invoice_id, document_type, export_format, export_status, reminder_count, collection_status, companies(name, country), payments(amount)").order("issued_at", { ascending: false }).limit(500);
     if (error) throw error;
     return data.map((i) => {
       const paid = (i.payments ?? []).reduce((s, p) => s + Number(p.amount), 0);

@@ -1,4 +1,5 @@
-import { createFileRoute, notFound, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useQuery } from '@tanstack/react-query';
 import { useState } from "react";
 import { CheckCircle2, PenLine } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,16 +13,12 @@ import { acceptQuoteOnline, getPortalQuote } from "@/lib/public.functions";
 import { acceptSchema } from "@/lib/public-schemas";
 import { APP } from "@/config/app";
 import { pageHead } from "@/lib/head";
+import { TrustSignals } from '@/components/site/trust-signals';
 
 export const Route = createFileRoute("/portal/$token")({
-  loader: async ({ params }) => {
-    if (!/^[0-9a-f-]{36}$/i.test(params.token)) throw notFound();
-    const q = await getPortalQuote({ data: { token: params.token } });
-    if (!q) throw notFound();
-    return q;
-  },
+  ssr:false,
   head: () => pageHead("Your quote", "Review and accept your timber quote.", { noindex: true }),
-  component: Portal,
+  component: PortalAccess,
   errorComponent: () => <Shell><p className="text-destructive">This quote couldn't load. Please try again.</p></Shell>,
   notFoundComponent: () => <Shell><h1 className="text-3xl font-semibold">Quote not found</h1><p className="mt-2 text-muted-foreground">The link may be wrong or out of date. Please ask your contact for a new one.</p></Shell>,
 });
@@ -30,13 +27,20 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="no-print bg-burgundy text-cream"><div className="mx-auto flex max-w-4xl items-center gap-2 px-6 py-4"><LogoMark className="h-7 w-7 text-oak" /><span className="font-display text-lg font-semibold">{APP.name}</span><span className="ml-auto text-sm text-cream/70">Customer portal</span></div></header>
+      <TrustSignals/>
       <main id="main" className="mx-auto max-w-4xl space-y-6 px-6 py-10">{children}</main>
     </div>
   );
 }
 
-function Portal() {
-  const q = Route.useLoaderData();
+function PortalAccess(){
+ const {token}=Route.useParams();const fetch=useServerFn(getPortalQuote);
+ const q=useQuery({queryKey:['buyer-quote',token],queryFn:()=>fetch({data:{token}}),retry:false});
+ if(q.isLoading)return <Shell><p>Checking buyer access…</p></Shell>;
+ if(q.error||!q.data)return <Shell><h1 className="text-2xl font-semibold">Verified B2B access required</h1><p>Sign in, complete VAT verification and verify your authenticator before reopening this quote link.</p><Button asChild><Link to="/b2b">Buyer portal</Link></Button></Shell>;
+ return <Portal q={q.data}/>;
+}
+function Portal({q}:{q:NonNullable<Awaited<ReturnType<typeof getPortalQuote>>>}) {
   const { token } = Route.useParams();
   const router = useRouter();
   const accept = useServerFn(acceptQuoteOnline);

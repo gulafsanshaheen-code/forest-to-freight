@@ -17,7 +17,7 @@ import { pageHead } from "@/lib/head";
 const dashboardQuery = queryOptions({
   queryKey: ["dashboard"],
   queryFn: async () => {
-    const [deals, orders, ships, lots, invoices, certs, items, reminders] = await Promise.all([
+    const [deals, orders, ships, lots, invoices, certs, items, reminders, dossiers, requests, jobs, claims] = await Promise.all([
       supabase.from("deals").select("value, stage"),
       supabase.from("sales_orders").select("id, status"),
       supabase.from("shipments").select("id, reference, vessel, origin_port, destination_port, origin_lat, origin_lng, dest_lat, dest_lng, eta, etd, status, progress, containers, ready_to_ship, direction").order("eta"),
@@ -26,8 +26,12 @@ const dashboardQuery = queryOptions({
       supabase.from("certificates").select("id, name, expires_at").order("expires_at"),
       supabase.from("compliance_items").select("shipment_id, item, required, status"),
       supabase.from("activities").select("id, notes, due_at, deal_id").eq("kind", "reminder").eq("done", false).order("due_at").limit(8),
+      supabase.from('eudr_dossiers').select('id,status').limit(300),
+      supabase.from('container_requests').select('id,status').limit(300),
+      supabase.from('integration_jobs').select('id,status').limit(300),
+      supabase.from('trade_claims').select('id,status,amount,currency').limit(300),
     ]);
-    return { deals: deals.data ?? [], orders: orders.data ?? [], ships: ships.data ?? [], lots: lots.data ?? [], invoices: invoices.data ?? [], certs: certs.data ?? [], items: items.data ?? [], reminders: reminders.data ?? [] };
+    return { deals: deals.data ?? [], orders: orders.data ?? [], ships: ships.data ?? [], lots: lots.data ?? [], invoices: invoices.data ?? [], certs: certs.data ?? [], items: items.data ?? [], reminders: reminders.data ?? [], dossiers:dossiers.data??[],requests:requests.data??[],jobs:jobs.data??[],claims:claims.data??[] };
   },
 });
 
@@ -44,7 +48,7 @@ const has = (roles: AppRole[], ...r: AppRole[]) => r.some((x) => roles.includes(
 function Dashboard() {
   const me = useSession();
   const roles = me?.roles ?? [];
-  const { deals, orders, ships, lots, invoices, certs, items, reminders } = useSuspenseQuery(dashboardQuery).data;
+  const { deals, orders, ships, lots, invoices, certs, items, reminders, dossiers,requests,jobs,claims } = useSuspenseQuery(dashboardQuery).data;
   const { data: profit } = useSuspenseQuery(profitQuery);
   const mgmt = has(roles, "admin", "management");
 
@@ -67,7 +71,7 @@ function Dashboard() {
   const atRisk = active.map((s) => {
     const reasons: string[] = [];
     if (s.eta && daysBetween(s.eta) > 0) reasons.push(`ETA passed ${daysBetween(s.eta)} days ago`);
-    if (missingBy[s.id]?.length) reasons.push(`${missingBy[s.id]!.length} compliance item(s) missing`);
+    if (missingBy[s.id]?.length) reasons.push(`${missingBy[s.id]?.length} compliance item(s) missing`);
     if (s.status === "booked" && s.etd && daysBetween(s.etd) >= -7 && !s.ready_to_ship) reasons.push("Sails within 7 days, not ready to ship");
     return { s, reasons };
   }).filter((x) => x.reasons.length);
@@ -78,23 +82,25 @@ function Dashboard() {
     <div className="space-y-8">
       <div>
         <p className="text-sm font-semibold uppercase tracking-widest text-oak-deep">Good day</p>
-        <h1 className="mt-1 text-4xl font-semibold">{me?.name.split(" ")[0]}, here's the business today.</h1>
+        <h1 className="mt-1 text-3xl font-semibold">{me?.name.split(" ")[0]}, here's the business today.</h1>
+        <p className="mt-2 text-muted-foreground">Chile → Hamburg → direct customer delivery · EUR controlling</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {has(roles, "admin", "management", "sales") ? <Kpi label="Open pipeline" value={pipeline} format={(n) => money(n)} icon={KanbanSquare} note={`${open.length} open deals`} /> : null}
         {has(roles, "admin", "management", "sales", "accounts", "yard", "logistics") ? <Kpi label="Open orders" value={openOrders.length} format={(n) => Math.round(n).toString()} icon={ShoppingCart} note={`${orders.length} orders in total`} /> : null}
-        {has(roles, "admin", "management", "yard", "logistics", "accounts") ? <Kpi label="Stock value" value={stockValue} format={(n) => money(n)} icon={Warehouse} note={`${m3(lots.reduce((s, l) => s + free(l), 0))} free`} /> : null}
+        {has(roles, "admin", "management", "yard", "logistics", "accounts") ? <Kpi label="Container goods value" value={stockValue} format={(n) => money(n)} icon={Warehouse} note={`${m3(lots.reduce((s, l) => s + free(l), 0))} programme volume`} /> : null}
         {has(roles, "admin", "management", "accounts") ? <Kpi label="Cash due" value={cashDue} format={(n) => money(n)} icon={Banknote} note={`${inv.length} unpaid invoices`} /> : null}
         {has(roles, "admin", "management", "accounts") ? <Kpi label="Average margin" value={avgMargin} format={(n) => `${n.toFixed(1)}%`} icon={Percent} note="Across shipments with sales" /> : null}
         {has(roles, "logistics", "yard") && !mgmt ? <Kpi label="Shipments in motion" value={active.length} format={(n) => Math.round(n).toString()} icon={Ship} note={`${atRisk.length} at risk`} /> : null}
       </div>
+      {mgmt?<div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"><Kpi label="Dossiers awaiting approval" value={dossiers.filter(d=>d.status!=='approved').length} format={n=>String(Math.round(n))}/><Kpi label="Binding requests" value={requests.filter(r=>r.status==='submitted').length} format={n=>String(Math.round(n))}/><Kpi label="Sync queue / errors" value={jobs.filter(j=>['queued','error','retry'].includes(j.status)).length} format={n=>String(Math.round(n))}/><Kpi label="Open claims" value={claims.filter(c=>c.status!=='closed').length} format={n=>String(Math.round(n))}/></div>:null}
 
       <div className="grid gap-6 xl:grid-cols-2">
         {has(roles, "admin", "management", "sales") ? <Panel title="Pipeline by stage"><BarsChart data={byStage} x="stage" y="value" format={(n) => money(n)} label="Pipeline value by stage" /></Panel> : null}
         {has(roles, "admin", "management", "accounts") ? <Panel title="Margin by shipment"><BarsChart data={withProfit.map((p) => ({ shipment: p.reference, pct: Math.round(p.pct * 10) / 10 }))} x="shipment" y="pct" format={(n) => `${n}%`} label="Margin % by shipment" signed /></Panel> : null}
-        {has(roles, "admin", "management", "yard", "logistics", "sales") ? <Panel title="Free stock by species"><BarsChart data={bySpecies} x="species" y="m3" format={(n) => `${n} m³`} label="Free stock by species" /></Panel> : null}
-        {has(roles, "admin", "management", "accounts") ? <Panel title="Receivables ageing (GBP)" action={<Link to="/m/invoices" className="text-sm underline">Invoices</Link>}><BarsChart data={ageing} x="bucket" y="value" format={(n) => money(n)} label="Receivables by age" /></Panel> : null}
+        {has(roles, "admin", "management", "yard", "logistics", "sales") ? <Panel title="Container availability by species"><BarsChart data={bySpecies} x="species" y="m3" format={(n) => `${n} m³`} label="Container availability by species" /></Panel> : null}
+        {has(roles, "admin", "management", "accounts") ? <Panel title="Receivables ageing (EUR)" action={<Link to="/m/invoices" className="text-sm underline">Invoices</Link>}><BarsChart data={ageing} x="bucket" y="value" format={(n) => money(n)} label="Receivables by age" /></Panel> : null}
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -123,14 +129,14 @@ function Dashboard() {
           </Panel>
         ) : null}
         {has(roles, "yard") && low.length ? (
-          <Panel title="Low stock"><ul className="text-sm">{low.map(([s, v]) => <li key={s}>{s}: {m3(v)} free</li>)}</ul></Panel>
+          <Panel title="Low programme availability"><ul className="text-sm">{low.map(([s, v]) => <li key={s}>{s}: {m3(v)} free</li>)}</ul></Panel>
         ) : null}
       </div>
 
       {has(roles, "admin", "management", "logistics", "yard", "sales") ? (
         <section className="overflow-hidden rounded-3xl bg-burgundy p-6 text-cream" aria-labelledby="routes-h">
           <h2 id="routes-h" className="text-2xl font-semibold">Live routes</h2>
-          <p className="text-sm text-cream/70">North Sea and Baltic lanes, imports and exports.</p>
+          <p className="text-sm text-cream/70">Chilean loading ports → Hamburg import hub → direct customer delivery.</p>
           <div className="mt-4 max-w-3xl"><RouteMap legs={active} /></div>
         </section>
       ) : null}

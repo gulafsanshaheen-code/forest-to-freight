@@ -4,6 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { MODULES } from "@/config/modules";
 import { EmptyState } from "@/components/brand/empty-state";
 import { APP } from "@/config/app";
+import { operation } from '@/config/operations';
+import { OperationsPage, opsQuery } from '@/components/erp/operations-page';
+import { Link } from '@tanstack/react-router';
 
 const countQuery = (table: (typeof MODULES)[number]["table"]) =>
   queryOptions({
@@ -16,10 +19,12 @@ const countQuery = (table: (typeof MODULES)[number]["table"]) =>
   });
 
 export const Route = createFileRoute("/_authenticated/m/$module")({
+  validateSearch: (s:Record<string,unknown>):{company?:string;supplier?:string;container?:string;order?:string}=>{const result:{company?:string;supplier?:string;container?:string;order?:string}={};for(const k of ["company","supplier","container","order"] as const){if(typeof s[k]==="string")result[k]=s[k];}return result;},
   loader: async ({ params, context }) => {
     const mod = MODULES.find((m) => m.key === params.module);
     if (!mod) throw notFound();
-    await context.queryClient.ensureQueryData(countQuery(mod.table));
+    if(operation(params.module)) await context.queryClient.ensureQueryData(opsQuery(params.module));
+    else await context.queryClient.ensureQueryData(countQuery(mod.table));
     return { title: mod.title };
   },
   head: ({ loaderData }) => ({
@@ -39,8 +44,16 @@ export const Route = createFileRoute("/_authenticated/m/$module")({
 
 function ModulePage() {
   const { module } = Route.useParams();
-  const mod = MODULES.find((m) => m.key === module)!;
-  const { data: count } = useSuspenseQuery(countQuery(mod.table));
+  const links=Route.useSearch();
+  if(operation(module)) return <OperationsPage key={module} module={module} initialLinks={links}/>;
+  if(module==='b2b')return <Link to="/b2b" className="underline">Open verified buyer portal</Link>;
+  if(module==='partner')return <Link to="/partner" className="underline">Open partner document portal</Link>;
+  return <LegacyModule module={module}/>;
+}
+function LegacyModule({module}:{module:string}){
+  const mod = MODULES.find((m) => m.key === module);
+  const { data: count } = useSuspenseQuery(countQuery(mod?.table));
+  if(!mod)return null;
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">

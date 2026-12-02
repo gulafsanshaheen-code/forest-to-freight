@@ -1,6 +1,6 @@
 import { useCountUp } from "@/hooks/use-count-up";
 
-const proj = (lat: number, lng: number) => ({ x: ((lng + 10) / 40) * 400, y: ((65 - lat) / 18) * 240 });
+const proj = (lat: number, lng: number) => ({ x: 30 + ((lng + 80) / 100) * 300, y: 35 + ((60 - lat) / 105) * 165 });
 
 /** One route with a ship marker that sails from the origin to its current position (progress 0–100). */
 export function VoyageMap({ from, to, a, b, progress }: { from: string; to: string; a: { lat: number; lng: number } | null; b: { lat: number; lng: number } | null; progress: number }) {

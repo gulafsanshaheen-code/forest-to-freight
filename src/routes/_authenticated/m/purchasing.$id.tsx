@@ -15,6 +15,7 @@ import { FORMS, PO_FLOW } from "@/config/trade";
 import { canWrite } from "@/config/modules";
 import { useSession } from "@/hooks/use-session";
 import { pageHead } from "@/lib/head";
+import {CorrespondenceLink} from "@/components/erp/correspondence-link";
 
 const poQuery = (id: string) => queryOptions({
   queryKey: ["po", id],
@@ -69,6 +70,7 @@ function PoPage() {
   return (
     <div className="space-y-6">
       <Link to="/m/purchasing" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" />Purchase orders</Link>
+      <CorrespondenceLink supplier={p.supplier_id} {...(p.shipment_id?{container:p.shipment_id}:{})} {...(p.sales_order_id?{order:p.sales_order_id}:{})}/>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <h1 className="flex flex-wrap items-center gap-3 text-3xl font-semibold"><span className="font-mono">{p.number}</span><StatusBadge status={p.status} /></h1>
