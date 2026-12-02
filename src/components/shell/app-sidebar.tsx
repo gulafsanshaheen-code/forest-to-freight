@@ -13,10 +13,10 @@ export function AppSidebar({ roles }: { roles: AppRole[] }) {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <Link to="/dashboard" className="flex items-center gap-2 px-2 py-2 text-sidebar-foreground">
+      <SidebarHeader className="border-b border-sidebar-border/60 mb-2">
+        <Link to="/dashboard" className="flex items-center gap-3 px-3 py-4 text-sidebar-foreground">
           <LogoMark className="h-8 w-8 shrink-0 text-sidebar-primary" />
-          <span className="truncate font-display text-xl font-semibold group-data-[collapsible=icon]:hidden">{APP.name}</span>
+          <span className="truncate font-display text-lg font-semibold group-data-[collapsible=icon]:hidden">{APP.name}</span>
         </Link>
       </SidebarHeader>
       <SidebarContent>

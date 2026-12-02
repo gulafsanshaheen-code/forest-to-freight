@@ -63,17 +63,18 @@ export function TopBar({ me }: { me: Me }) {
   const initials = me.name.split(" ").map((p) => p[0]).join("").slice(0, 2).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/85 px-3 backdrop-blur md:px-5">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-card/95 px-3 backdrop-blur md:px-5">
       <SidebarTrigger aria-label="Toggle sidebar" />
-      <button
+      <Button
+        variant="ghost"
         type="button"
         onClick={() => setSearchOpen(true)}
-        className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full border bg-card px-4 text-sm text-muted-foreground transition hover:border-ring md:max-w-md"
+        className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-md border bg-background px-4 text-sm text-muted-foreground transition hover:border-ring md:max-w-md"
       >
         <Search className="h-4 w-4 shrink-0" />
-        <span className="truncate">Search modules and companies…</span>
+        <span className="truncate">Search workspace…</span>
         <kbd className="ml-auto hidden rounded bg-muted px-1.5 text-xs sm:inline">Ctrl K</kbd>
-      </button>
+      </Button>
       <div className="ml-auto flex items-center gap-1">
         <Button variant="ghost" size="icon" onClick={toggle} aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}>
           {theme === "dark" ? <Sun /> : <Moon />}

@@ -218,55 +218,78 @@
 }
 
 
-:root, .dark {
-  --cream: #fff;
-  --oak: #ffa125;
-  --burgundy: #47220e;
-  --burgundy-deep: #3b1a14;
-  --pastel: #ede8e6;
-  --grey: #d9d9d9;
-  --oak-deep: color-mix(in oklch, var(--oak) 35%, var(--burgundy));
-
-  --background: var(--pastel);
-  --foreground: var(--burgundy);
-  --card: var(--cream);
+/* Refined brand surfaces: warm paper, deep wine and restrained oak accents. */
+:root {
+  --radius: .5rem;
+  --cream: oklch(0.98 0.012 85);
+  --oak: oklch(0.78 0.115 75);
+  --oak-deep: oklch(0.49 0.07 65);
+  --burgundy: oklch(0.27 0.065 12);
+  --burgundy-deep: oklch(0.205 0.04 12);
+  --background: oklch(0.975 0.007 85);
+  --foreground: oklch(0.265 0.015 30);
+  --card: oklch(0.995 0.002 85);
   --popover: var(--card);
   --card-foreground: var(--foreground);
   --popover-foreground: var(--foreground);
-  --primary: var(--burgundy-deep);
+  --primary: oklch(0.32 0.075 12);
   --primary-foreground: var(--cream);
-  --secondary: var(--pastel);
+  --secondary: oklch(0.95 0.01 85);
   --secondary-foreground: var(--foreground);
-  --accent: var(--oak);
-  --accent-foreground: var(--burgundy-deep);
-  --muted: var(--pastel);
-  --muted-foreground: var(--oak-deep);
-  --border: var(--grey);
+  --muted: oklch(0.955 0.006 85);
+  --muted-foreground: oklch(0.52 0.015 40);
+  --accent: oklch(0.94 0.025 80);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.9 0.009 85);
   --input: var(--border);
-  --ring: var(--oak-deep);
-
+  --ring: var(--primary);
   --sidebar: var(--burgundy-deep);
-  --sidebar-foreground: var(--cream);
-  --sidebar-primary: var(--oak);
-  --sidebar-primary-foreground: var(--burgundy-deep);
-  --sidebar-accent: var(--burgundy);
-  --sidebar-accent-foreground: var(--cream);
-  --sidebar-border: color-mix(in oklch, var(--sidebar) 75%, var(--cream));
-  --sidebar-ring: var(--oak);
-  --chart-1: var(--burgundy);
-  --chart-2: var(--oak);
+  --sidebar-accent: oklch(0.3 0.045 12);
+  --sidebar-border: oklch(0.34 0.035 12);
+  --shadow-soft: 0 3px 12px -5px color-mix(in oklab, var(--foreground) 12%, transparent);
 }
-
 .dark {
-  --background: var(--burgundy-deep);
-  --foreground: var(--cream);
-  --card: var(--burgundy);
+  --background: oklch(0.19 0.012 20);
+  --foreground: oklch(0.94 0.008 85);
+  --card: oklch(0.235 0.015 20);
+  --popover: var(--card);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
   --primary: var(--oak);
   --primary-foreground: var(--burgundy-deep);
-  --secondary: var(--burgundy);
-  --muted: var(--burgundy);
-  --muted-foreground: var(--pastel);
-  --border: var(--sidebar-border);
+  --secondary: oklch(0.28 0.015 20);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--secondary);
+  --muted-foreground: oklch(0.72 0.012 85);
+  --accent: oklch(0.3 0.025 20);
+  --accent-foreground: var(--foreground);
+  --border: oklch(0.34 0.012 20);
+  --input: var(--border);
   --ring: var(--oak);
-  --chart-1: var(--pastel);
+}
+html { letter-spacing: 0; }
+h1,h2,h3,.font-display { letter-spacing: 0; }
+.workspace h1,.workspace h2,.workspace h3 { font-family: var(--font-sans); }
+.workspace h1 { font-size: 1.75rem; line-height: 1.3; font-weight: 700; }
+.workspace [data-sidebar="group"] { padding-top: .5rem; padding-bottom: .5rem; }
+.workspace [data-sidebar="group-label"] { font-size: .625rem; text-transform: uppercase; letter-spacing: .09em; height: 1.7rem; }
+.workspace [data-sidebar="menu-button"] { border-radius: .375rem; height: 2.15rem; font-size: .75rem; padding-inline: .7rem; }
+.workspace [data-sidebar="menu-button"][data-active="true"] { background: var(--sidebar-accent); color: var(--cream); box-shadow: inset 3px 0 var(--oak); }
+.workspace [data-sidebar="menu-button"] svg { width: 1rem; height: 1rem; opacity: .8; }
+.workspace #main { max-width: 1600px; width: 100%; margin-inline: auto; }
+.workspace #main > div > div:first-child { margin-bottom: 1.75rem; }
+.workspace input,.workspace [role="combobox"] { border-radius: .375rem; background: var(--card); }
+.workspace [role="dialog"] { border-radius: .75rem; }
+.workspace .rounded-3xl,.workspace .rounded-2xl { border-radius: .5rem; }
+.workspace button.rounded-full { border-radius: .375rem; }
+.workspace table th { white-space: nowrap; }
+.workspace table td { vertical-align: middle; }
+.workspace table tbody tr:nth-child(even) { background: color-mix(in oklab,var(--muted) 35%,transparent); }
+.workspace table tbody tr:hover { background: var(--muted); }
+.trade-hero { isolation: isolate; overflow: hidden; background: var(--burgundy-deep); }
+.trade-hero-art { position: absolute; width: 58%; right: -3%; bottom: 3%; opacity: .48; z-index: -1; }
+.trade-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,var(--burgundy-deep) 5%,transparent 95%); }
+@media(max-width:767px) {
+ .trade-hero-art { width: 95%; right: -20%; bottom: 0; opacity: .22; }
+ .workspace h1 { font-size: 1.5rem; }
 }

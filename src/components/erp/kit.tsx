@@ -37,28 +37,28 @@ export function DataTable<T extends { id: string }>({ rows, cols, filename, onRo
   }, [rows, q]);
   const csvRows = shown.map((r) => Object.fromEntries(cols.map((c) => [c.label, value(r, c)])));
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {searchable ? (
           <div className="relative min-w-0 flex-1 sm:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input aria-label="Search this list" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} className="rounded-full pl-9" />
+            <Input aria-label="Search this list" placeholder="Search…" value={q} onChange={(e) => setQ(e.target.value)} className="rounded-md pl-9" />
           </div>
         ) : null}
         {toolbar}
         <div className="ml-auto"><CsvButton filename={filename} rows={csvRows} columns={cols.map((c) => c.label)} /></div>
       </div>
-      <div className="overflow-x-auto rounded-3xl border bg-card">
+      <div className="overflow-x-auto rounded-lg border bg-card">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-xs uppercase tracking-wider text-muted-foreground">
-            <tr>{cols.map((c) => <th key={c.key} scope="col" className={`px-4 py-3 font-semibold ${c.className ?? ""}`}>{c.label}</th>)}</tr>
+            <tr>{cols.map((c) => <th key={c.key} scope="col" className={`px-5 py-3.5 font-semibold ${c.className ?? ""}`}>{c.label}</th>)}</tr>
           </thead>
           <tbody>
             {shown.length === 0 ? <tr><td colSpan={cols.length} className="px-4 py-10 text-center text-muted-foreground">{empty}</td></tr> : null}
             {shown.map((r) => (
               <tr key={r.id} className={`border-t transition-colors ${onRow ? "cursor-pointer hover:bg-accent/40 focus-within:bg-accent/40" : ""}`} onClick={onRow ? () => onRow(r) : undefined}
                 tabIndex={onRow ? 0 : undefined} onKeyDown={onRow ? (e) => { if (e.key === "Enter") onRow(r); } : undefined}>
-                {cols.map((c) => <td key={c.key} className={`px-4 py-3 ${c.className ?? ""}`}>{c.render ? c.render(r) : String(value(r, c) ?? "—")}</td>)}
+                {cols.map((c) => <td key={c.key} className={`px-5 py-4 ${c.className ?? ""}`}>{c.render ? c.render(r) : String(value(r, c) ?? "—")}</td>)}
               </tr>
             ))}
           </tbody>
@@ -69,8 +69,8 @@ export function DataTable<T extends { id: string }>({ rows, cols, filename, onRo
 }
 
 const TONE: Record<string, string> = {
-  good: "bg-[color-mix(in_oklab,var(--oak)_22%,transparent)] text-foreground",
-  warn: "bg-[color-mix(in_oklab,var(--oak)_45%,transparent)] text-foreground",
+  good: "bg-success/10 text-success",
+  warn: "bg-oak/15 text-oak-deep",
   bad: "bg-destructive/15 text-destructive",
   muted: "bg-muted text-muted-foreground",
 };
@@ -82,18 +82,18 @@ const STATUS_TONE: Record<string, keyof typeof TONE> = {
 };
 export function StatusBadge({ status, label }: { status: string; label?: string | undefined }) {
   const tone = TONE[STATUS_TONE[status] ?? "muted"];
-  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${tone}`}>{label ?? status.replace(/_/g, " ")}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-semibold capitalize ${tone}`}>{label ?? status.replace(/_/g, " ")}</span>;
 }
 
 export function Kpi({ label, value, format, note, icon: Icon }: { label: string; value: number; format: (n: number) => string; note?: string; icon?: React.ComponentType<{ className?: string }> }) {
   const v = useCountUp(value);
   return (
-    <div className="rounded-3xl border bg-card p-5 shadow-[var(--shadow-soft)]">
+    <div className="rounded-lg border bg-card p-6 shadow-[var(--shadow-soft)]">
       <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
         <span>{label}</span>
-        {Icon ? <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"><Icon className="h-4 w-4" /></span> : null}
+        {Icon ? <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"><Icon className="h-4 w-4" /></span> : null}
       </div>
-      <p className="mt-3 font-display text-3xl font-semibold tabular-nums">{format(v)}</p>
+      <p className="mt-3 font-sans text-3xl font-bold tabular-nums">{format(v)}</p>
       {note ? <p className="mt-1 text-xs text-muted-foreground">{note}</p> : null}
     </div>
   );
@@ -101,7 +101,7 @@ export function Kpi({ label, value, format, note, icon: Icon }: { label: string;
 
 export function Panel({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`rounded-3xl border bg-card p-5 ${className}`} aria-label={title}>
+    <section className={`border-t pt-6 ${className}`} aria-label={title}>
       <div className="mb-4 flex items-center justify-between gap-2"><h2 className="font-sans text-base font-bold">{title}</h2>{action}</div>
       {children}
     </section>

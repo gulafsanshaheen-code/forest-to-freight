@@ -11,11 +11,11 @@ function ShellInner() {
   if (!me) return null;
   return (
     <SidebarProvider>
-      <div className="flex min-h-screen w-full">
+      <div className="workspace flex min-h-screen w-full">
         <AppSidebar roles={me.roles} />
         <SidebarInset className="min-w-0 bg-background">
           <TopBar me={me} />
-          <main id="main" key={path} className="animate-page-in flex-1 p-4 md:p-8">
+          <main id="main" key={path} className="animate-page-in flex-1 p-5 md:px-10 md:py-8">
             <Outlet />
           </main>
         </SidebarInset>

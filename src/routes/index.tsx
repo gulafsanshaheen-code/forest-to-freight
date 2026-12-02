@@ -47,39 +47,31 @@ function Home() {
       </header>
 
       <main id="main">
-        <section className="relative min-h-[92vh]">
-          <div className="absolute inset-y-0 -left-[30%] w-[135%] rounded-r-[60vh] bg-oak" aria-hidden />
-          <div className="absolute inset-y-0 -left-[30%] w-[130%] rounded-r-[60vh] bg-burgundy" aria-hidden />
-          <div className="relative mx-auto grid min-h-[92vh] max-w-7xl items-center gap-10 px-6 pb-16 pt-28 md:grid-cols-2">
-            <div className="text-cream animate-page-in">
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-oak">Chile · Hamburg · Direct B2B</p>
-              <h1 className="mt-4 font-display text-5xl font-semibold leading-[1.02] md:text-7xl">
-                {APP.name}<br /><span className="italic text-oak">Chile to Hamburg.</span>
-              </h1>
-              <p className="mt-6 max-w-md text-lg text-cream/80">{APP.tagline} Container programmes, documentation and direct customer delivery.</p>
-              <Button asChild size="lg" className="mt-8 rounded-full bg-cream text-burgundy hover:bg-cream/90">
-                <Link to="/b2b">Verified B2B access <ArrowRight /></Link>
-              </Button>
+        <section className="trade-hero relative flex min-h-[480px] items-center text-cream md:min-h-[680px]">
+          <div className="trade-hero-art" aria-hidden><CargoShip className="w-full" /></div>
+          <div className="mx-auto w-full max-w-7xl px-6 pb-10 pt-24 md:px-12 md:pb-20 md:pt-32">
+            <div className="max-w-3xl animate-page-in">
+              <p className="mb-7 flex items-center gap-3 text-xs font-semibold uppercase tracking-widest text-oak"><span className="h-px w-10 bg-oak"/>Chile → Hamburg → Your business</p>
+              <h1 className="font-display text-4xl font-semibold leading-[1.08] sm:text-6xl md:text-7xl">{APP.name}<br/><span className="italic text-oak">A direct connection.</span></h1>
+              <p className="mt-7 max-w-lg text-base leading-relaxed text-cream/75 md:text-lg">Chilean timber. Hamburg expertise. Container programmes delivered directly to your business.</p>
+              <div className="mt-9 flex flex-wrap gap-3"><Button asChild size="lg" className="h-12 rounded-md bg-oak text-burgundy-deep hover:bg-oak/90"><Link to="/b2b">Verified B2B access <ArrowRight/></Link></Button><Button asChild size="lg" variant="outline" className="h-12 rounded-md border-cream/25 bg-transparent text-cream hover:bg-cream/10 hover:text-cream"><Link to="/site/products">Explore the catalogue</Link></Button></div>
             </div>
-            <div className="relative">
-              <CargoShip className="w-full" />
-              <TimberPile className="absolute -bottom-6 left-0 w-40 md:w-52" />
-            </div>
+            <div className="mt-8 flex flex-wrap md:mt-16 gap-x-10 gap-y-4 border-t border-cream/15 pt-6 text-xs text-cream/65"><span>01 / Chilean sourcing</span><span>02 / Hamburg import hub</span><span>03 / Direct customer delivery</span></div>
           </div>
         </section>
 
         <TrustSignals/>
-        <section className="mx-auto max-w-7xl px-6 py-24">
+        <section className="mx-auto max-w-7xl px-6 py-16">
           <Reveal>
             <h2 className="max-w-2xl font-display text-4xl font-semibold md:text-5xl">From Chilean producers to your customer address.</h2>
           </Reveal>
           <div className="mt-14 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
             {steps.map(({ Art, title, text }, i) => (
               <Reveal key={title} delay={i * 120}>
-                <article className="h-full rounded-[2rem] bg-burgundy p-6 text-cream">
-                  <Art className="h-36 w-full" />
+                <article className="h-full border-t border-border py-6">
+                  <div className="rounded-lg bg-burgundy px-5 py-4 text-cream"><Art className="h-28 w-full" /></div>
                   <h3 className="mt-4 text-2xl font-semibold">{title}</h3>
-                  <p className="mt-2 text-sm text-cream/75">{text}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text}</p>
                 </article>
               </Reveal>
             ))}
@@ -88,7 +80,7 @@ function Home() {
 
         <section className="px-6 pb-24">
           <Reveal>
-            <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 rounded-[3rem] bg-oak px-8 py-16 text-center text-burgundy-deep">
+            <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 border-y bg-secondary px-8 py-16 text-center text-burgundy-deep">
               <h2 className="font-display text-4xl font-semibold">Six roles, one demo.</h2>
               <p className="max-w-lg">Staff access covers sales, container operations, logistics, accounts and management. Buyer access is verified separately.</p>
               <Button asChild size="lg" className="rounded-full">
